@@ -44,4 +44,4 @@
 - The 50% setting remains reference-only because the current artifact did not support the claim at that budget.
 
 ## Stop Justification
-- Completed at milestone `core_claim_plus`. The packaged environment validates the paper's core numerical attention-reconstruction claim at 20% cache retention and two additional tighter budgets with the online ZSMerge algorithm, a same-budget eviction baseline, and cache-budget/residual-capacity constraints.
+- Completed at milestone `core_claim_plus`.
