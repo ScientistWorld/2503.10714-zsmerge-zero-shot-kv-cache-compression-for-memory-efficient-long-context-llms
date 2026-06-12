@@ -16,5 +16,9 @@
 - Job `7378a0d4-ade` completed the online Algorithm 1 runner and evaluator without errors.
 - The run did not support the core claim: ZSMerge was worse than same-budget eviction on the recency-biased synthetic query distribution, so the benchmark and update order are being corrected before resubmission.
 
+### [2026-06-12 22:18] - method_runs
+- Job `f620cceb-b01` also completed without errors but remained worse than eviction after the query-distribution and update-order fixes.
+- Added a controlled diagnostic sweep over latent redundancy, residual-budget ratio, and merge metric to find a valid non-trivial numerical-error setting before claiming `core_claim`.
+
 ## Stop Justification
 - Not stopped; a verification job is being submitted.

@@ -5,4 +5,4 @@ action: submit
 gpus: 0
 test: true
 milestone: method_runs
-notes: "Run corrected online ZSMerge benchmark with Algorithm 1 update order and prefix-wide independent synthetic queries against same-budget eviction."
+notes: "Run a CPU diagnostic sweep over latent cluster count, residual ratio, and merge metric to identify a valid ZSMerge numerical-error benchmark setting."

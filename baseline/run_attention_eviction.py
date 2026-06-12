@@ -90,6 +90,7 @@ def run_eviction_reconstruction(
     heads: int = 8,
     batches: int = 8,
     eval_queries: int = 64,
+    clusters: int = 32,
     seed: int = 7,
     ratios: tuple[float, ...] = (0.5, 0.2, 0.1, 0.05),
 ) -> dict[str, dict[str, float]]:
@@ -99,6 +100,7 @@ def run_eviction_reconstruction(
         heads=heads,
         batches=batches,
         eval_queries=eval_queries,
+        clusters=clusters,
         seed=seed,
     )
     key = problem.key
@@ -131,6 +133,7 @@ def main() -> None:
     parser.add_argument("--heads", type=int, default=8)
     parser.add_argument("--batches", type=int, default=8)
     parser.add_argument("--eval-queries", type=int, default=64)
+    parser.add_argument("--clusters", type=int, default=32)
     parser.add_argument("--seed", type=int, default=7)
     args = parser.parse_args()
 
@@ -140,6 +143,7 @@ def main() -> None:
         heads=args.heads,
         batches=args.batches,
         eval_queries=args.eval_queries,
+        clusters=args.clusters,
         seed=args.seed,
     )
     out = Path(args.output)

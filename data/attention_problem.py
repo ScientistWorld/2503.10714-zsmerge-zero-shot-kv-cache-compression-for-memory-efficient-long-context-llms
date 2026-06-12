@@ -63,6 +63,7 @@ def make_clustered_attention_problem(
     heads: int = 8,
     batches: int = 8,
     eval_queries: int = 64,
+    clusters: int = 32,
     seed: int = 7,
 ) -> AttentionProblem:
     """Create a deterministic clustered KV problem for cache-compression tests.
@@ -75,7 +76,6 @@ def make_clustered_attention_problem(
     """
     torch.manual_seed(seed)
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    clusters = 32
     centers = torch.randn(batches, heads, clusters, dim, device=device)
     assignments = torch.randint(0, clusters, (batches, heads, seq_len), device=device)
     key = torch.gather(centers, 2, assignments[..., None].expand(-1, -1, -1, dim))

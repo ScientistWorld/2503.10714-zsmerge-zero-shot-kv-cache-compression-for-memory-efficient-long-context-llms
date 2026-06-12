@@ -19,7 +19,10 @@ def main() -> None:
     parser.add_argument("--heads", type=int, default=8)
     parser.add_argument("--batches", type=int, default=8)
     parser.add_argument("--eval-queries", type=int, default=64)
+    parser.add_argument("--clusters", type=int, default=32)
     parser.add_argument("--seed", type=int, default=7)
+    parser.add_argument("--residual-ratio", type=float, default=0.02)
+    parser.add_argument("--metric", choices=["dot_product", "l2"], default="dot_product")
     args = parser.parse_args()
 
     results = run_attention_reconstruction(
@@ -28,7 +31,10 @@ def main() -> None:
         heads=args.heads,
         batches=args.batches,
         eval_queries=args.eval_queries,
+        clusters=args.clusters,
         seed=args.seed,
+        residual_ratio=args.residual_ratio,
+        metric=args.metric,
     )
     out = Path(args.output)
     out.parent.mkdir(parents=True, exist_ok=True)

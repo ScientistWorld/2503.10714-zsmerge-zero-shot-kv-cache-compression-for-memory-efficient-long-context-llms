@@ -164,7 +164,10 @@ def run_attention_reconstruction(
     heads: int = 8,
     batches: int = 8,
     eval_queries: int = 64,
+    clusters: int = 32,
     seed: int = 7,
+    residual_ratio: float = 0.02,
+    metric: str = "dot_product",
     ratios: Tuple[float, ...] = (0.5, 0.2, 0.1, 0.05),
 ) -> Dict[str, Dict[str, float]]:
     problem = make_clustered_attention_problem(
@@ -173,6 +176,7 @@ def run_attention_reconstruction(
         heads=heads,
         batches=batches,
         eval_queries=eval_queries,
+        clusters=clusters,
         seed=seed,
     )
     key = problem.key
@@ -183,8 +187,8 @@ def run_attention_reconstruction(
     full = torch.stack([full_attention(q, key, value) for q in eval_q])
     results: Dict[str, Dict[str, float]] = {}
     for ratio in ratios:
-        budget = Budget.from_ratio(seq_len, ratio)
-        zk, zv, zw = zsmerge_compress(key, value, decode_queries, budget)
+        budget = Budget.from_ratio(seq_len, ratio, residual_ratio=residual_ratio)
+        zk, zv, zw = zsmerge_compress(key, value, decode_queries, budget, metric=metric)
         ek, ev, ew = eviction_compress(key, value, decode_queries, budget.total)
         z_out = torch.stack([weighted_attention(q, zk, zv, zw, alpha=1.0) for q in eval_q])
         e_out = torch.stack([weighted_attention(q, ek, ev, ew, alpha=0.0) for q in eval_q])
