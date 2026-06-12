@@ -59,4 +59,4 @@
 - The scored gym now keeps the validated 20% core setting and the validated 5% additional setting, preserving `core_claim_plus`.
 
 ## Stop Justification
-- Final verification complete at `core_claim_plus`. The reusable gym is packaged and validated; full paper-scale 7B generation experiments remain out of scope for this scaled reproduction.
+- Completed at milestone `core_claim_plus`.
