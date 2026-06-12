@@ -13,6 +13,8 @@ set -e
 
 cd /home/user
 
+mkdir -p outputs scoring
+
 python method/run_attention_reconstruction.py \
   --seq-len 768 \
   --dim 64 \
@@ -29,5 +31,5 @@ python baseline/run_attention_eviction.py \
   --eval-queries 96 \
   --output outputs/eviction_attention.json
 
-bash scripts/evaluate.sh
+bash scripts/evaluate.sh --experiments attention_reconstruction_20pct
 python validate.py --compare
