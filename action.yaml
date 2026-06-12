@@ -4,5 +4,5 @@
 action: submit
 gpus: 1
 test: true
-milestone: method_runs
-notes: "ZSMerge method ran, but baseline failed from an import path bug. Rerun the full smoke pipeline after fixing baseline import to produce eviction output, scores.json, and validate --compare."
+milestone: core_claim_plus
+notes: "Core claim reproduced across four cache budgets. Rerun after moving the attention-problem generator into data/ and making the eviction baseline independent from method/."

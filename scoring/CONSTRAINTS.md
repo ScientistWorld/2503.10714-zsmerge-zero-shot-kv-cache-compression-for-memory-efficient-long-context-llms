@@ -6,7 +6,7 @@ For the included attention-reconstruction benchmark, scientists must use the pro
 
 ## Data
 
-The synthetic KV tensors are generated from the fixed code and seed in `method/run_attention_reconstruction.py`. Do not replace the generator with an easier distribution for reported scores. Additional generation-quality experiments may use the downloaded model and public datasets, but must be reported as separate experiments.
+The synthetic KV tensors are generated from the fixed code and seed in `data/attention_problem.py`. Do not replace the generator with an easier distribution for reported scores. Additional generation-quality experiments may use the downloaded model and public datasets, but must be reported as separate experiments.
 
 ## Cache Budget
 

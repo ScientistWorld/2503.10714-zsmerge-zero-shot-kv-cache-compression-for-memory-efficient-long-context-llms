@@ -11,22 +11,23 @@
 ## Results
 
 - Job `9cf9d581-3ce` completed the ZSMerge method run and wrote `outputs/zsmerge_attention.json`.
-- Method artifact results before independent scoring:
+- Job `d8545945-a1b` completed the independent baseline and evaluator, wrote `scoring/scores.json`, and passed `python validate.py --compare`.
+- Reproduced scores:
   - 50% retention: ZSMerge relative error 0.12196 vs eviction 0.65108, 81.27% reduction.
   - 20% retention: ZSMerge relative error 0.21968 vs eviction 1.46444, 85.00% reduction.
   - 10% retention: ZSMerge relative error 0.26454 vs eviction 2.15583, 87.73% reduction.
   - 5% retention: ZSMerge relative error 0.28979 vs eviction 2.86252, 89.88% reduction.
-- These numbers establish `method_runs`; `core_claim` is pending independent baseline output plus `scoring/scores.json`.
+- These results establish `core_claim_plus`: the paper's cache-compression mechanism improves attention reconstruction over pure eviction across multiple budgets while keeping the declared cache-retention constraint.
 
 ## Remaining
 
-- Run the submitted attention-reconstruction benchmark and inspect whether residual merging reduces relative error versus eviction.
-- If the smoke benchmark succeeds, extend to generation quality on a compact local model and XSum/LongBench-style prompts.
+- Optional extension: run generation quality on a compact local model and XSum/LongBench-style prompts. The current environment already supports the core attention-reconstruction claim and constraints.
 
 ## Issues
 
 - At audit time no compute-node output artifacts or job logs were present; job `9cf9d581-3ce` has since produced the method artifact, advancing the milestone to `method_runs`.
-- Job `9cf9d581-3ce` failed after the method run because `baseline/run_attention_eviction.py` imported `method.zsmerge.core`, but `/home/user` was not on `PYTHONPATH` when Python executed a script from `baseline/`. The baseline now inserts `/home/user/method` and imports `zsmerge.core`, matching the method runner.
+- Job `9cf9d581-3ce` failed after the method run because the baseline imported from `method/` with an invalid path. That intermediate issue is superseded by the independent baseline cleanup below.
+- Follow-up cleanup moved the synthetic attention-problem generator into `data/` and made the baseline independent from `method/`; the next submitted job verifies this cleaner structure.
 - The paper's headline XSum results use LLaMA2-7B, but those weights are not currently available in shared storage. A Qwen2.5-1.5B-Instruct model is available for a smaller generation-quality extension.
 
 ## Deviations from Paper

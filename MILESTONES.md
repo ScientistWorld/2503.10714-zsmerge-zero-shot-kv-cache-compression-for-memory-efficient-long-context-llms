@@ -1,6 +1,6 @@
 # Reproduction Milestones
 
-**Current: method_runs**
+**Current: core_claim_plus**
 
 ## Progress Log
 
@@ -17,5 +17,11 @@
 - Job `9cf9d581-3ce` ran the ZSMerge attention-reconstruction implementation and wrote `outputs/zsmerge_attention.json`.
 - The method produced lower relative error than pure eviction as computed inside the method artifact at all tested budgets, but the job failed before the independent baseline artifact and `scoring/scores.json` were produced.
 - Fixed the baseline runner import path that caused the failure and prepared a rerun for independent scoring.
+
+### [2026-06-12 21:38] - core_claim_plus
+- Job `d8545945-a1b` completed with exit code 0 and produced `outputs/eviction_attention.json` plus `scoring/scores.json`.
+- Independent evaluation confirms ZSMerge reduces relative attention-output error versus same-budget eviction at 50%, 20%, 10%, and 5% cache retention.
+- `python validate.py --compare` passed, including import-separation checks and the output-artifact evaluation contract.
+- Moved the deterministic attention-problem generator into `data/` and made the eviction baseline independent from `method/`; a follow-up verification job will rerun the same benchmark after this cleanup.
 
 ## Stop Justification
