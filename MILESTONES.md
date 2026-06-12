@@ -31,3 +31,4 @@
 - Reproduction environment is packaged and reusable at the `core_claim` milestone.
 
 ## Stop Justification
+- Completed at milestone `core_claim_plus`.

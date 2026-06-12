@@ -1,26 +1,132 @@
+# Overview
+
+- **Paper ID:** 2503.10714
+- **Title:** ZSMerge: Zero-Shot KV Cache Compression for Memory-Efficient Long-Context LLMs
+- **Domain:** Efficient long-context language-model inference
+- **TL;DR:** ZSMerge compresses the KV cache during decoding by combining recency retention, contribution-based selection, residual token merging, and attention-score compensation.
+
+## Short Summary
+
+The paper addresses the linear memory growth of transformer KV caches during long-context inference. ZSMerge keeps a strict cache budget without retraining by retaining recent and high-contribution tokens while merging evicted tokens into residual slots. The method modifies the attention forward pass and tracks contribution scores and fusion counts online. The reported results show lower attention approximation error than pure eviction and near-FullKV generation quality under aggressive cache budgets.
+
+## Key Results
+
+- In the paper's numerical error analysis, residual merging reduces attention-output approximation error over eviction by 37.4% to 89.1% depending on cache retention.
+- On XSum with LLaMA2-7B at 5% cache retention, the paper reports ROUGE-1/2/L of 30.60/11.67/25.72.
+- The paper reports bounded KV memory and higher throughput in long-context inference because attention operates on the compressed cache.
+
+---
+
 # Problem Definition
-
-What problem does this paper address? Write this so that someone with no knowledge of the paper can understand what needs to be solved and how success is measured.
-
-Do NOT describe the paper's method or solution here — only the problem itself. Think about if a future scientist agent try to solve this problem from scratch without knowing what approach the paper took. If you leak the solution, you compromise the benchmark.
 
 ## Research Question
 
-<!-- What problem or challenge does this paper tackle? What gap in existing work does it address? -->
+Long-context autoregressive language models store a key-value cache whose memory use grows linearly with the number of processed tokens. The problem is to reduce the amount of retained KV-cache state during inference while preserving the model's attention outputs and downstream generation quality.
 
 ## Why It Matters
 
-<!-- Why is this problem important? What would a good solution enable? Make it short -->
+KV-cache growth is often the practical limit for long-context inference. A successful solution lets a fixed model process longer prompts or larger batches under the same memory budget without retraining the model.
 
 ## Success Criteria
 
-<!-- What would a successful solution look like? What properties should it have? This is about the goal, not the paper's specific approach. Make it short -->
+A successful system must keep the active cache within a declared retention budget and produce attention or generation outputs close to the uncompressed model. Evaluation must include both benefit metrics, such as lower attention-output error or higher generation quality, and constraint metrics, such as the realized cache retention percentage.
+
+---
+
+# Paper's Method
+
+## Key Contribution
+
+ZSMerge is a zero-shot KV-cache compression method for decoder-only LLM inference. It requires no retraining, no new model parameters, and no architectural changes beyond replacing the attention forward path during inference.
+
+## Approach
+
+The method splits a fixed cache budget into three parts. A proximity cache keeps the most recent tokens, a context cache keeps older tokens with high exponentially decayed attention contribution scores, and a residual cache stores merged summaries of evicted low-saliency tokens.
+
+When a token is evicted from the context region, it is merged into the most compatible residual slot by key similarity. The residual key and value are updated by an incremental weighted mean, and the slot stores a fusion count. During attention, the score for each retained token is compensated with an `alpha * log(weight)` term so merged residual slots preserve attention mass.
+
+## Main Claims
+
+The primary claim is that this sparse-plus-residual cache preserves generation quality under aggressive cache budgets better than pure eviction, while keeping memory bounded. Secondary claims are that the method is zero-shot across model families and improves long-context throughput by limiting the active KV-cache size.
+
+---
+
+# Evaluation
+
+## Metrics
+
+The minimum benchmark measures relative attention-output reconstruction error against full uncompressed attention. Lower relative error is better. It also reports percentage error reduction over a pure eviction baseline at the same cache budget; higher reduction is better.
+
+The cache constraint is measured as the retained cache percentage. Lower retained percentage is better only when output quality is preserved, so it is included as a constraint rather than a standalone objective.
+
+## Baselines and Targets
+
+The primary baseline is pure cache eviction: keep the same number of KV slots as the compressed method, but do not merge evicted tokens into residual slots. The paper reports that residual merging reduces approximation error over eviction by 89.1% at 50% cache retention, 60.5% at 20%, 43.8% at 10%, and 37.4% at 5%.
+
+For generation quality, the paper's main XSum target is LLaMA2-7B with a 5% cache budget, where the reported ROUGE-1/2/L scores are 30.60/11.67/25.72 for the proposed method versus 30.59/11.34/25.50 for FullKV.
+
+## Evaluation Protocol
+
+Run the method to produce JSON artifacts under `outputs/`, then run `scripts/evaluate.sh`. Evaluation code must only read artifacts and must not import from `method/`.
+
+The included minimum experiment uses synthetic clustered KV tensors and query vectors to isolate attention reconstruction. This reproduces the numerical error-analysis protocol without requiring a full 7B model. The same interface can be extended to XSum or LongBench generation outputs.
+
+---
+
+# Reproduction Log
+
+### Iteration 1: gpt-5.5
+- **Milestone**: `none` | **Status**: error
+- **Working time**: 15m | **GPU**: 0.0h
+
+<details>
+<summary>Progress Log</summary>
+
+<!-- Write your progress here -->
+
+</details>
+
+### Iteration 1: gpt-5.5
+- **Milestone**: `core_claim_plus` | **Status**: done
+- **Working time**: 27m | **GPU**: 0.1h
+- **Jobs**: 3 total (2 completed, 1 failed)
+
+<details>
+<summary>Progress Log</summary>
+
+### [2026-06-12 21:22] - none
+- Read the ZSMerge paper and identified the core algorithm: budgeted proximity/context/residual KV cache, contribution-score tracking, residual merging, and compensated attention.
+- Added a faithful minimum attention-reconstruction benchmark and an independent evaluator; waiting for compute job results before claiming `method_runs`.
+
+### [2026-06-12 21:24] - none
+- Audited the existing workspace: briefing, scoring reference, method code, baseline, scripts, and environment are present.
+- `python validate.py --reference-only` passes, but no `outputs/` artifacts or `scoring/scores.json` exist yet, so no higher milestone is claimed.
+- Prepared a rerun of the smoke benchmark to produce real method and baseline artifacts on a compute node.
+
+### [2026-06-12 21:33] - method_runs
+- Job `9cf9d581-3ce` ran the ZSMerge attention-reconstruction implementation and wrote `outputs/zsmerge_attention.json`.
+- The method produced lower relative error than pure eviction as computed inside the method artifact at all tested budgets, but the job failed before the independent baseline artifact and `scoring/scores.json` were produced.
+- Fixed the baseline runner import path that caused the failure and prepared a rerun for independent scoring.
+
+### [2026-06-12 21:38] - core_claim_plus
+- Job `d8545945-a1b` completed with exit code 0 and produced `outputs/eviction_attention.json` plus `scoring/scores.json`.
+- Independent evaluation confirms ZSMerge reduces relative attention-output error versus same-budget eviction at 50%, 20%, 10%, and 5% cache retention.
+- `python validate.py --compare` passed, including import-separation checks and the output-artifact evaluation contract.
+- Moved the deterministic attention-problem generator into `data/` and made the eviction baseline independent from `method/`; a follow-up verification job will rerun the same benchmark after this cleanup.
+
+### [2026-06-12 21:44] - core_claim_plus
+- Job `37663fb5-b1f` verified the refactored data/method/baseline split with exit code 0.
+- The rerun reproduced the same ZSMerge and eviction scores and `python validate.py --compare` passed all checks.
+- Reproduction environment is packaged and reusable at the `core_claim_plus` milestone.
+
+</details>
+
 
 ---
 
 # Reproduction Milestones
 
-**Current: none**
+**Current: core_claim**
 
 ## Stop Justification
-- Completed at milestone `none`.
+- Completed at milestone `core_claim_plus`.
