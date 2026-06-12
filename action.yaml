@@ -1,8 +1,8 @@
 # IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends. Sleeping blocks the entire pipeline.
-action: done
-gpus: 0
-test: true
+action: pending
+gpus: 1
+test: false
 milestone: core_claim
-notes: "Validation rejected the diagnostic 10% and 5% synthetic settings as paper-inconsistent, so scores.json now reports only the accepted 20% cache-retention core-claim experiment."
+notes: ""
