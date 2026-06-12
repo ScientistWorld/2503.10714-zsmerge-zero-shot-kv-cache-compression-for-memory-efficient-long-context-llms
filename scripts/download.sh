@@ -23,5 +23,6 @@ mkdir -p data/downloads
 
 if [ ! -e data/downloads/Qwen2.5-1.5B-Instruct ]; then
   huggingface-cli download Qwen/Qwen2.5-1.5B-Instruct \
+    --revision 989aa7980e4cf806f80c7fef2b1adb7bc71aa306 \
     --local-dir data/downloads/Qwen2.5-1.5B-Instruct
 fi

@@ -706,7 +706,7 @@ class AttentionForward:
         num_gpus = torch.cuda.device_count()
 
     @classmethod
-    def model_load(cls, model_name="meta-llama/Llama-2-7b-hf", merge=True, **kws):
+    def model_load(cls, model_name="data/downloads/Qwen2.5-1.5B-Instruct", merge=True, **kws):
         
         # config = AutoConfig.from_pretrained(model_name)
         tokenizer = AutoTokenizer.from_pretrained(model_name, use_fast=True, padding_side="left", token=cls.token)
