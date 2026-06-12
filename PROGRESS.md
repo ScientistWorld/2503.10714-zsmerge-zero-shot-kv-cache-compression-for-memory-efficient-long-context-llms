@@ -17,17 +17,17 @@
 - Local lightweight validation on 2026-06-12 confirmed `python validate.py --reference-only` passes, including import separation and output-reading checks.
 - Accepted paper-level reproduced score:
   - 20% retention: ZSMerge relative error 0.22292 vs eviction 1.49544, 85.09% reduction.
-- Additional reported cache-budget settings:
+- Diagnostic cache-budget settings, not included in `scoring/scores.json` because validation found their primary-metric magnitudes too far from the paper reference:
   - 10% retention: ZSMerge relative error 0.26621 vs eviction 2.24328, 88.13% reduction.
   - 5% retention: ZSMerge relative error 0.29066 vs eviction 2.92043, 90.05% reduction.
 - Diagnostic 50% output is retained in `outputs/` but not included in paper-level `scores.json` because its absolute relative-error magnitude is too far from the paper's reported value on the synthetic benchmark:
   - 50% retention: ZSMerge relative error 0.12384 vs eviction 0.67187, 81.57% reduction.
-- These results establish `core_claim_plus`: the paper's cache-compression mechanism improves attention reconstruction over pure eviction under multiple fixed cache-retention constraints.
+- These results establish `core_claim`: the paper's cache-compression mechanism improves attention reconstruction over pure eviction under a fixed cache-retention constraint.
 
 ## Remaining
 
 - Optional extension: run generation quality on a compact local model and XSum/LongBench-style prompts, or tune the synthetic benchmark so the 50% cache setting is paper-comparable without violating the method.
-- No further action is required for the packaged `core_claim_plus` reproduction.
+- No further action is required for the packaged `core_claim` reproduction.
 
 ## Issues
 

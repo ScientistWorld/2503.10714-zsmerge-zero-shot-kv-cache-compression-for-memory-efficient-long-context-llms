@@ -4,5 +4,5 @@
 action: done
 gpus: 0
 test: true
-milestone: core_claim_plus
-notes: "Job 01303486-2ed regenerated artifacts and validated 20%, 10%, and 5% cache-retention scores. Reproduction is complete at core_claim_plus."
+milestone: core_claim
+notes: "Validation rejected the diagnostic 10% and 5% synthetic settings as paper-inconsistent, so scores.json now reports only the accepted 20% cache-retention core-claim experiment."

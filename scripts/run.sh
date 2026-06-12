@@ -31,5 +31,5 @@ python baseline/run_attention_eviction.py \
   --eval-queries 96 \
   --output outputs/eviction_attention.json
 
-bash scripts/evaluate.sh --experiments attention_reconstruction_20pct,attention_reconstruction_10pct,attention_reconstruction_5pct
+bash scripts/evaluate.sh --experiments attention_reconstruction_20pct
 python validate.py --compare
