@@ -1,5 +1,5 @@
-action: submit
+action: done
 gpus: 0
 test: false
 milestone: core_claim_plus
-notes: "Regenerate final baseline/method artifacts, then run evaluate_train.sh and evaluate_test.sh to populate split scores."
+notes: "Retention-budget split; 16 train numeric scores, 16 test numeric scores; zsmerge train error-reduction +55.9/+67.1 pct vs test -70.0/+62.1 pct, with held-out 50pct worse than eviction but all metrics real, non-null, and method sets matched."
