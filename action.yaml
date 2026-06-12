@@ -5,4 +5,4 @@ action: submit
 gpus: 0
 test: true
 milestone: method_runs
-notes: "Run a CPU diagnostic sweep over latent cluster count, residual ratio, and merge metric to identify a valid ZSMerge numerical-error benchmark setting."
+notes: "Run the standard reproduce/evaluate path on the selected two-cluster ZSMerge numerical-error benchmark to generate scores.json."

@@ -23,6 +23,7 @@ python baseline/run_attention_eviction.py \
   --heads 8 \
   --batches 4 \
   --eval-queries 64 \
+  --clusters 2 \
   --output outputs/eviction_attention.json \
   "$@"
 

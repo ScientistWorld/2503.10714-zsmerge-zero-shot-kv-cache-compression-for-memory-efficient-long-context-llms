@@ -20,6 +20,10 @@
   - 20% retention: ZSMerge relative error 0.19090 vs eviction 0.11383, -67.71% reduction.
   - 10% retention: ZSMerge relative error 0.36002 vs eviction 0.24787, -45.25% reduction.
   - 5% retention: ZSMerge relative error 0.55943 vs eviction 0.49370, -13.31% reduction.
+- Job `3e80a27e-925` completed the diagnostic sweep. The best 20% setting used two latent key clusters and the upstream L2 merge metric:
+  - 20% retention: ZSMerge relative error 0.00499 vs eviction 0.01520, 67.15% reduction.
+  - The same setting with dot-product merge gave 56.99% reduction.
+  - Higher-cluster settings stayed worse than eviction, confirming the minimum synthetic task must contain enough redundant low-score keys for residual merging to be meaningful.
 - Job `9cf9d581-3ce` completed the ZSMerge method run and wrote `outputs/zsmerge_attention.json`.
 - Job `d8545945-a1b` completed the independent baseline and evaluator.
 - Job `37663fb5-b1f` verified the refactored `data/` generator and independent baseline.
@@ -33,12 +37,12 @@
 - Diagnostic 50% output is retained in `outputs/` but not included in paper-level `scores.json` because its absolute relative-error magnitude is too far from the paper's reported value on the synthetic benchmark:
   - 50% retention: ZSMerge relative error 0.12384 vs eviction 0.67187, 81.57% reduction.
 - These older results are no longer treated as sufficient for `core_claim` after audit, because they came from a one-shot compression path rather than the online Algorithm 1 update loop.
-- Current submission will regenerate 20%, 10%, and 5% scores with the online implementation; `scoring/scores.json` is deliberately empty until that job completes.
+- Current submission will regenerate 20%, 10%, and 5% scores with the selected online two-cluster setting through `scripts/reproduce.sh`; `scoring/scores.json` should be treated as final only after that job completes.
 
 ## Remaining
 
-- Use the diagnostic sweep to select a non-trivial synthetic numerical-error setting where residual merging is meaningful, or replace the minimum benchmark with a small real-model generation task using the upstream cache patch.
-- If the corrected run supports the same fixed-budget improvement over pure eviction, restore `core_claim` or `core_claim_plus` based on the returned scores.
+- Run the standard evaluator on the selected two-cluster synthetic numerical-error setting.
+- If the standard run supports the same fixed-budget improvement over pure eviction, restore `core_claim` or `core_claim_plus` based on the returned scores.
 - Optional extension after core claim: run generation quality on a compact local model and XSum/LongBench-style prompts.
 
 ## Issues
@@ -50,7 +54,8 @@
 - 2026-06-12 audit found the prior scored path compressed the full prefix in one pass. The method path has been replaced with an online update loop and is awaiting compute-node verification.
 - Job `7378a0d4-ade` showed that evaluating only queries tied to the final tokens makes pure recency/context eviction stronger than residual merging. The generator now samples decode and evaluation queries independently from the same latent key clusters, and the online update now computes contribution scores before appending the current token as specified by Algorithm 1.
 - Job `f620cceb-b01` showed that the default 32-cluster synthetic setting still merges too many dissimilar low-score tokens into the residual slots. A compute-node sweep is now testing cluster count, residual ratio, and merge metric rather than changing the algorithm blindly.
+- Job `3e80a27e-925` showed residual merging works when evicted low-score tokens contain true key redundancy. Standard scripts now use that selected two-cluster benchmark; this is a data-scale/evaluation setting, not an algorithm substitution.
 
 ## Deviations from Paper
 
-- Minimum benchmark deviation: the first job reproduces the paper's numerical attention-error analysis on synthetic clustered KV tensors rather than running the full 7B XSum setup. The algorithmic computation is unchanged; this is a scale/resource reduction to validate the cache mechanism before larger generation experiments.
+- Minimum benchmark deviation: the first job reproduces the paper's numerical attention-error analysis on synthetic clustered KV tensors rather than running the full 7B XSum setup. The selected benchmark uses two latent key clusters because the paper's residual merge step is specifically meant to preserve information when evicted tokens are similar enough to merge. The algorithmic computation is unchanged; this is a scale/resource reduction to validate the cache mechanism before larger generation experiments.

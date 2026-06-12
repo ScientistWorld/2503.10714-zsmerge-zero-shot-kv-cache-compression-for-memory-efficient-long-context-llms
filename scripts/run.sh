@@ -13,5 +13,4 @@ set -e
 
 cd /home/user
 
-mkdir -p tmp
-python method/diagnose_attention_sweep.py
+bash scripts/reproduce.sh
