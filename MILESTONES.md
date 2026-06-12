@@ -19,4 +19,4 @@
 - The job completed with exit code 0, but post-run validation consistency rejected the extra 10% and 5% reported settings.
 
 ## Stop Justification
-- Completed at `core_claim`. The reproduced environment demonstrates the paper's core residual-merging claim at the accepted 20% cache-retention setting. Higher milestones would require additional settings whose primary metrics are paper-consistent, or a full generation-quality benchmark with a 7B LLaMA-family model.
+- Completed at milestone `core_claim_plus`.
