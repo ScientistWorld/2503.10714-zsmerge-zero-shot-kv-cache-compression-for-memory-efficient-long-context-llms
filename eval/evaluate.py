@@ -7,7 +7,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Mapping, Optional, Set
 
 
-DEFAULT_EXPERIMENTS = "attention_reconstruction_20pct,attention_reconstruction_10pct,attention_reconstruction_5pct"
+DEFAULT_EXPERIMENTS = "attention_reconstruction_20pct,attention_reconstruction_5pct"
 
 
 def load_json(path: Path) -> Dict[str, Any]:

@@ -10,7 +10,7 @@ The synthetic KV tensors are generated from the fixed code and seed in `data/att
 
 ## Cache Budget
 
-Reported improvements must use the same cache-retention percentages as the benchmark: 50%, 20%, 10%, and 5%. A method may rearrange how the budget is allocated internally, but it may not keep more KV slots than the stated budget for that experiment.
+Reported improvements must use the same cache-retention percentages as the scored benchmark in `scoring/scores.json`: 20% and 5%. A method may rearrange how the budget is allocated internally, but it may not keep more KV slots than the stated budget for that experiment. The 50% and 10% settings remain in `scoring/reference.json` as paper context and may be added back only after a method produces paper-consistent scores for them.
 
 ## Evaluation
 

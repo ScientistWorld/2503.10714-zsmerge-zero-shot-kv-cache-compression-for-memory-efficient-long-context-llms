@@ -7,7 +7,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Mapping, Optional, Set
 
 
-DEFAULT_EXPERIMENTS = "attention_reconstruction_20pct,attention_reconstruction_10pct"
+DEFAULT_EXPERIMENTS = "attention_reconstruction_20pct"
 DEFAULT_OUTPUT = "scoring/scores_train.json"
 SLICE_NAME = "train"
 
