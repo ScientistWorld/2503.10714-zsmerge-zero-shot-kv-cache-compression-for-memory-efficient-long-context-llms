@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: true
 milestone: none
-notes: "Smoke-test the ZSMerge attention-reconstruction benchmark and independent evaluator; expect outputs and scores.json if the method runs end-to-end."
+notes: "Audit passed but no outputs/logs were present; rerun the ZSMerge attention-reconstruction smoke benchmark, same-budget eviction baseline, independent evaluation, and validate --compare."
