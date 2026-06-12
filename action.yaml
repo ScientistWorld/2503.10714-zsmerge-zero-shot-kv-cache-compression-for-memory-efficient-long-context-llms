@@ -4,5 +4,5 @@
 action: submit
 gpus: 1
 test: true
-milestone: none
-notes: "Audit passed but no outputs/logs were present; rerun the ZSMerge attention-reconstruction smoke benchmark, same-budget eviction baseline, independent evaluation, and validate --compare."
+milestone: method_runs
+notes: "ZSMerge method ran, but baseline failed from an import path bug. Rerun the full smoke pipeline after fixing baseline import to produce eviction output, scores.json, and validate --compare."
