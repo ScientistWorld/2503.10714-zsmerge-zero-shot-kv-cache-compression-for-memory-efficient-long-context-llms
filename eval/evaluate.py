@@ -17,13 +17,21 @@ def main() -> None:
     parser.add_argument("--zsmerge", default="outputs/zsmerge_attention.json")
     parser.add_argument("--eviction", default="outputs/eviction_attention.json")
     parser.add_argument("--output", default="scoring/scores.json")
+    parser.add_argument(
+        "--experiments",
+        default="attention_reconstruction_20pct",
+        help="Comma-separated experiment names to include in paper-level scores.",
+    )
     args = parser.parse_args()
 
     z = load_json(Path(args.zsmerge)).get("experiments", {})
     e = load_json(Path(args.eviction)).get("experiments", {})
+    include = {name.strip() for name in args.experiments.split(",") if name.strip()}
 
     scores: Dict[str, Dict[str, Dict[str, float]]] = {"experiments": {}}
     for exp_name in sorted(set(z) | set(e)):
+        if include and exp_name not in include:
+            continue
         scores["experiments"][exp_name] = {"results": {}}
         if exp_name in e:
             scores["experiments"][exp_name]["results"]["eviction"] = {

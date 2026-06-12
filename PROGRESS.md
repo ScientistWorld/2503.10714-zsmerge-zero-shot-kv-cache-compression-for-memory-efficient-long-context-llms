@@ -11,18 +11,19 @@
 ## Results
 
 - Job `9cf9d581-3ce` completed the ZSMerge method run and wrote `outputs/zsmerge_attention.json`.
-- Job `d8545945-a1b` completed the independent baseline and evaluator, wrote `scoring/scores.json`, and passed `python validate.py --compare`.
-- Job `37663fb5-b1f` verified the refactored `data/` generator and independent baseline; scores remained unchanged and validation passed.
-- Reproduced scores:
-  - 50% retention: ZSMerge relative error 0.12196 vs eviction 0.65108, 81.27% reduction.
+- Job `d8545945-a1b` completed the independent baseline and evaluator.
+- Job `37663fb5-b1f` verified the refactored `data/` generator and independent baseline.
+- Accepted paper-level reproduced score:
   - 20% retention: ZSMerge relative error 0.21968 vs eviction 1.46444, 85.00% reduction.
+- Diagnostic synthetic-budget outputs, not included in paper-level `scores.json` because validation found their magnitudes too far from the paper reference:
+  - 50% retention: ZSMerge relative error 0.12196 vs eviction 0.65108, 81.27% reduction.
   - 10% retention: ZSMerge relative error 0.26454 vs eviction 2.15583, 87.73% reduction.
   - 5% retention: ZSMerge relative error 0.28979 vs eviction 2.86252, 89.88% reduction.
-- These results establish `core_claim_plus`: the paper's cache-compression mechanism improves attention reconstruction over pure eviction across multiple budgets while keeping the declared cache-retention constraint.
+- These results establish `core_claim`: the paper's cache-compression mechanism improves attention reconstruction over pure eviction under a fixed cache-retention constraint.
 
 ## Remaining
 
-- Optional extension: run generation quality on a compact local model and XSum/LongBench-style prompts. The current environment already supports the core attention-reconstruction claim and constraints, so no further work is required for the minimum gym.
+- Optional extension: run generation quality on a compact local model and XSum/LongBench-style prompts, or tune the synthetic benchmark so additional cache budgets are paper-comparable without violating the method.
 
 ## Issues
 

@@ -1,6 +1,6 @@
 # Reproduction Milestones
 
-**Current: core_claim_plus**
+**Current: core_claim**
 
 ## Progress Log
 
@@ -18,15 +18,16 @@
 - The method produced lower relative error than pure eviction as computed inside the method artifact at all tested budgets, but the job failed before the independent baseline artifact and `scoring/scores.json` were produced.
 - Fixed the baseline runner import path that caused the failure and prepared a rerun for independent scoring.
 
-### [2026-06-12 21:38] - core_claim_plus
+### [2026-06-12 21:38] - core_claim
 - Job `d8545945-a1b` completed with exit code 0 and produced `outputs/eviction_attention.json` plus `scoring/scores.json`.
-- Independent evaluation confirms ZSMerge reduces relative attention-output error versus same-budget eviction at 50%, 20%, 10%, and 5% cache retention.
+- Independent evaluation confirms ZSMerge reduces relative attention-output error versus same-budget eviction at 20% cache retention, the accepted paper-comparable score.
 - `python validate.py --compare` passed, including import-separation checks and the output-artifact evaluation contract.
 - Moved the deterministic attention-problem generator into `data/` and made the eviction baseline independent from `method/`; a follow-up verification job will rerun the same benchmark after this cleanup.
 
-### [2026-06-12 21:44] - core_claim_plus
+### [2026-06-12 21:44] - core_claim
 - Job `37663fb5-b1f` verified the refactored data/method/baseline split with exit code 0.
-- The rerun reproduced the same ZSMerge and eviction scores and `python validate.py --compare` passed all checks.
-- Reproduction environment is packaged and reusable at the `core_claim_plus` milestone.
+- The rerun reproduced the same ZSMerge and eviction artifacts.
+- Validation later rejected using the 50%, 10%, and 5% synthetic-budget scores as paper-level scores because their magnitudes were too far from the paper reference; the accepted paper-level score is the 20% experiment.
+- Reproduction environment is packaged and reusable at the `core_claim` milestone.
 
 ## Stop Justification
