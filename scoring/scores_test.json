@@ -10,8 +10,8 @@
           "residual_slots": 0.0
         },
         "zsmerge": {
-          "relative_error": 0.01271498017013073,
-          "error_reduction_pct": -70.02609807176148,
+          "relative_error": 0.013460387475788593,
+          "error_reduction_pct": -79.9937656543597,
           "cache_retention_pct": 50.0,
           "residual_slots": 2.0
         }
@@ -26,8 +26,8 @@
           "residual_slots": 0.0
         },
         "zsmerge": {
-          "relative_error": 0.012895611114799976,
-          "error_reduction_pct": 62.057374855206724,
+          "relative_error": 0.014287161640822887,
+          "error_reduction_pct": 57.963029925843045,
           "cache_retention_pct": 5.078125,
           "residual_slots": 2.0
         }
