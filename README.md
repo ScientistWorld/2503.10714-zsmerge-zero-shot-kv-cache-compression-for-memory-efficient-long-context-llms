@@ -129,4 +129,4 @@ The included minimum experiment uses synthetic clustered KV tensors and query ve
 **Current: core_claim**
 
 ## Stop Justification
-- Completed at milestone `core_claim_plus`.
+- Completed at milestone `core_claim`.
