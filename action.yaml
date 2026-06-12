@@ -2,8 +2,8 @@
 # Once you set action to 'done', STOP immediately.
 # Do NOT sleep, poll, or wait. The system reads this file
 # only after your turn ends.
-action: done
+action: pending
 gpus: 0
 test: false
 milestone: core_claim_plus
-notes: "Budget-slice split: train scores 20% and 10% cache-retention experiments, test scores held-out 50% and 5%; 8 train metric values and 8 test metric values per method when all artifacts are present; scripts written, scores produced later."
+notes: ""
