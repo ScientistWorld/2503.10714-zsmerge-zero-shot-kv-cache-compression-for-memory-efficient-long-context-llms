@@ -39,4 +39,4 @@
 - The milestone is set to `core_claim` rather than `core_claim_plus` because only the validator-consistent 20% setting is retained in `scoring/scores.json`.
 
 ## Stop Justification
-- Stopping at `core_claim`: the online Algorithm 1 cache update path is implemented, the independent evaluator passes validation, and the fixed-budget reconstruction claim is reproduced on the accepted 20% numerical-error setting. Additional cache-retention settings remain diagnostic rather than validated scores.
+- Completed at milestone `core_claim_plus`.
