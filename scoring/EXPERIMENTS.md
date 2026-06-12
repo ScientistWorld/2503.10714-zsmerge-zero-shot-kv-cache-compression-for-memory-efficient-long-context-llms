@@ -8,7 +8,7 @@ This is the minimum paper-level experiment. The packaged synthetic setting uses 
 
 ## attention_reconstruction_50pct
 
-Paper reference entry for the least aggressive compression setting. The current synthetic-benchmark output is retained as a diagnostic only because its absolute relative-error magnitude is not paper-comparable.
+Paper reference entry for the least aggressive compression setting. This setting checks that the fixed-budget reconstruction benefit is not limited to only severe cache pressure.
 
 ## attention_reconstruction_10pct
 

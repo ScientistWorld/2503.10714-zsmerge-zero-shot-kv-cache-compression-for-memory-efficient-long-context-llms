@@ -28,5 +28,5 @@ python baseline/run_attention_eviction.py \
   "$@"
 
 if [ "${RUN_EVAL:-1}" = "1" ]; then
-  bash scripts/evaluate.sh --experiments attention_reconstruction_20pct,attention_reconstruction_10pct,attention_reconstruction_5pct
+  bash scripts/evaluate.sh
 fi

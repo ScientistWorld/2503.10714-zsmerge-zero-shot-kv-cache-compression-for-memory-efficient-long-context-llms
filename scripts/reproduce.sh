@@ -23,5 +23,5 @@ rm -f outputs/zsmerge_attention.json outputs/eviction_attention.json
 
 RUN_EVAL=0 bash scripts/baseline.sh
 RUN_EVAL=0 bash scripts/method.sh
-bash scripts/evaluate.sh --experiments attention_reconstruction_20pct,attention_reconstruction_10pct,attention_reconstruction_5pct
+bash scripts/evaluate.sh
 python validate.py --compare

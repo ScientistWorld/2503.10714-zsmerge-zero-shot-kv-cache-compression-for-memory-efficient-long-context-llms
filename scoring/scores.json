@@ -32,6 +32,22 @@
         }
       }
     },
+    "attention_reconstruction_50pct": {
+      "results": {
+        "eviction": {
+          "relative_error": 0.004905899986624718,
+          "error_reduction_pct": 0.0,
+          "cache_retention_pct": 50.0,
+          "residual_slots": 0.0
+        },
+        "zsmerge": {
+          "relative_error": 0.003480582032352686,
+          "error_reduction_pct": 29.053139243726353,
+          "cache_retention_pct": 50.0,
+          "residual_slots": 3.0
+        }
+      }
+    },
     "attention_reconstruction_5pct": {
       "results": {
         "eviction": {
