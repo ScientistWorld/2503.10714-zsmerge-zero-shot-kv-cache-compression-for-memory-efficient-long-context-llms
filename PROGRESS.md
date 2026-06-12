@@ -5,6 +5,7 @@
 - Paper analysis is complete.
 - Upstream ZSMerge code was cloned and the core `mergekv` attention patch was preserved under `method/zsmerge/mergekv`.
 - Reworked the standalone attention-reconstruction reproduction to execute the paper's online cache lifecycle: proximity tokens age into context memory, the lowest-score context token is evicted when context is full, evicted tokens enter residual slots, and full residual slots merge by key similarity with fusion-count compensation.
+- The scored standard path now uses the paper's Eq. 6 dot-product residual-slot selection rather than the earlier L2 diagnostic variant.
 - Added a same-budget pure eviction baseline and an evaluator that reads output artifacts without importing from `method/`.
 - Audit found the evaluator structure sound: no hardcoded reproduced scores exist, `eval/` is independent from `method/`, and `python validate.py --reference-only` previously passed. The same audit also found the old method runner was offline rather than online, which this turn fixes.
 - Follow-up audit on 2026-06-12 confirmed Python compilation and `python validate.py --reference-only` pass after the online rewrite.
@@ -47,12 +48,12 @@
 - Older one-shot diagnostic 50% output was retained only as a superseded diagnostic because its absolute relative-error magnitude was too far from the paper's reported value on that earlier synthetic benchmark:
   - 50% retention: ZSMerge relative error 0.12384 vs eviction 0.67187, 81.57% reduction.
 - These older results are no longer treated as sufficient for `core_claim` after audit, because they came from a one-shot compression path rather than the online Algorithm 1 update loop.
-- Current `scoring/scores.json` is produced by `scripts/evaluate.sh` from the materialized output artifacts and includes validated 20%, 10%, and 5% cache-retention experiments. This is the final supported milestone basis: `core_claim_plus`.
+- A 2026-06-12 audit found the current `scoring/scores.json` was still based on the L2 diagnostic merge metric, not the paper's dot-product Eq. 6 metric. Those numbers are retained as stale artifacts until the pending corrected container job overwrites them; the active milestone is therefore lowered to `method_runs`.
 
 ## Remaining
 
 - Optional extension after core claim: run generation quality on a compact local model and XSum/LongBench-style prompts.
-- Additional 50%, 10%, and 5% synthetic cache-retention settings are diagnostic only until they pass the same paper-consistency gate.
+- Regenerate `outputs/`, `scoring/scores.json`, `scoring/scores_train.json`, and `scoring/scores_test.json` with the corrected dot-product merge metric and rerun `python validate.py --compare` in the compute container.
 - Full paper-scale generation with LLaMA2-7B and the original datasets remains unreproduced.
 
 ## Issues
@@ -68,6 +69,7 @@
 - Job `7e440546-f00` confirmed the selected benchmark through the normal artifact-reading evaluator. The 20% improvement is smaller than the diagnostic run because the standard run uses a larger sequence/head/batch setting, but it is still positive under the fixed cache budget.
 - Validation attempt 1 showed that the larger tensor setting was too weak numerically for the paper-consistency gate at 20% retention. The benchmark scripts now use the smaller diagnostic scale where the residual-merge effect was verified before final validation.
 - Final validation passes only after retaining the job `3e80a27e-925` 20% diagnostic result as the scored core experiment. The broader four-budget run is documented as diagnostic because its 20% score failed the validator.
+- The 2026-06-12 algorithm audit identified the L2 diagnostic metric as incompatible with the paper's Eq. 6 residual-slot selection. `scripts/method.sh` and `method/zsmerge/mergekv/mergekv.py` have been switched to dot-product defaults, and a new job is required before restoring any milestone above `method_runs`.
 
 ## Deviations from Paper
 

@@ -17,7 +17,7 @@ python method/run_attention_reconstruction.py \
   --batches 2 \
   --eval-queries 32 \
   --clusters 2 \
-  --metric l2 \
+  --metric dot_product \
   --output outputs/zsmerge_attention.json \
   "$@"
 

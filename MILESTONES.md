@@ -1,6 +1,6 @@
 # Reproduction Milestones
 
-**Current: core_claim_plus**
+**Current: method_runs**
 
 ## Progress Log
 
@@ -43,5 +43,10 @@
 - `python validate.py --compare` passes with ZSMerge outperforming same-budget eviction at 20%, 10%, and 5% cache retention.
 - The 50% setting remains reference-only because the current artifact did not support the claim at that budget.
 
+### [2026-06-12 23:00] - method_runs
+- Audit found the scored standard path used an L2 residual-slot merge metric, while the paper's Eq. 6 uses maximum dot product.
+- Updated the standard method script and HuggingFace extension defaults to dot-product merging, and replaced the extension's prefill chunk averaging with the same fusion-count residual merge operator.
+- Lowered the active milestone while a fresh container job regenerates artifacts and scores from the corrected paper-metric path.
+
 ## Stop Justification
-- Completed at milestone `core_claim_plus`.
+- Not stopped; a corrected validation job is being submitted.

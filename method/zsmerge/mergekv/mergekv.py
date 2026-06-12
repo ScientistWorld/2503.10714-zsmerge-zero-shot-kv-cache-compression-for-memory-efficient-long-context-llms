@@ -37,7 +37,7 @@ class AttForwardArgs:
 
     # Other parameters
     out_state: int = 0
-    metric: str = "l2"
+    metric: str = "dot_product"
     score_update: str = "sum"
 
     # Computed values (set during initialization)
@@ -281,6 +281,7 @@ def cache_init(
     cache_tail = args.cache_tail_abs
     cache_dense = args.cache_dense_abs
     score_update = args.score_update
+    metric = args.metric
     cache_top_size = int((cache_budget - cache_tail) - cache_dense)
 
     bsz, n_head, t_k, d_k = key_states.size()
@@ -295,12 +296,12 @@ def cache_init(
         kv_status_ = kv_status[..., :t_k-cache_tail, :]
         score_ = score[..., :t_k-cache_tail]
         
-        cache_top, cache_residual, score_top, score_residual = topk_split_new(
-            kv_status_.view(n_head, t_k-cache_tail, -1),
-            score_.view(n_head, t_k-cache_tail),
-            k=cache_top_size,
-            tail_max=int(cache_dense * 10)
-        )
+        kv_history = kv_status_.view(n_head, t_k-cache_tail, -1)
+        score_history = score_.view(n_head, t_k-cache_tail)
+        sorted_scores, sorted_indices = torch.sort(score_history, dim=1, descending=True)
+        topk_indices = sorted_indices[:, :cache_top_size]
+        cache_top = torch.gather(kv_history, 1, topk_indices.unsqueeze(-1).expand(-1, -1, 2 * d_k))
+        score_top = sorted_scores[:, :cache_top_size]
 
         # Handle cache_dense == 0: drop all residual values
         if cache_dense == 0:
@@ -309,30 +310,51 @@ def cache_init(
             score_cat = torch.cat([score_top, score[..., t_k-cache_tail:]], dim=-1)
             weight_cat = torch.cat([torch.ones_like(score_top), torch.ones_like(score[..., t_k-cache_tail:])], dim=-1)
         else:
-            merge_size, tail_add = divmod(cache_residual.size(-2), cache_dense)
+            residual_kv_heads = []
+            residual_score_heads = []
+            residual_weight_heads = []
+            all_indices = torch.arange(t_k - cache_tail, device=key.device)
+            for head_idx in range(n_head):
+                is_context = torch.zeros(t_k - cache_tail, dtype=torch.bool, device=key.device)
+                is_context[topk_indices[head_idx]] = True
+                candidate_indices = all_indices[~is_context]
+                residual_kv = []
+                residual_score = []
+                residual_weight = []
+                for candidate_idx in candidate_indices:
+                    cand_kv = kv_history[head_idx, candidate_idx]
+                    cand_score = score_history[head_idx, candidate_idx]
+                    if len(residual_kv) < cache_dense:
+                        residual_kv.append(cand_kv.clone())
+                        residual_score.append(cand_score.clone())
+                        residual_weight.append(torch.tensor(1.0, dtype=score.dtype, device=key.device))
+                        continue
 
-            # Handle uneven division: first tail_add groups get merge_size+1 elements
-            sep_id = tail_add * (merge_size + 1)
-            cache_residual_m = torch.cat([
-                cache_residual[..., :sep_id, :].view(n_head, tail_add, merge_size + 1, 2 * d_k).mean(dim=-2),
-                cache_residual[..., sep_id:, :].view(n_head, cache_dense - tail_add, merge_size, 2 * d_k).mean(dim=-2),
-            ], dim=-2)
-            if score_update == "max":
-                socre_m = torch.cat([
-                    score_residual[..., :sep_id].view(n_head, tail_add, merge_size + 1).max(dim=-1)[0],
-                    score_residual[..., sep_id:].view(n_head, cache_dense - tail_add, merge_size).max(dim=-1)[0],
-                ], dim=-1)
-            elif score_update == "sum":
-                socre_m = torch.cat([
-                    score_residual[..., :sep_id].view(n_head, tail_add, merge_size + 1).sum(dim=-1),
-                    score_residual[..., sep_id:].view(n_head, cache_dense - tail_add, merge_size).sum(dim=-1),
-                ], dim=-1)
-            else:
-                raise ValueError(f"Invalid args<score_update: {score_update}>")
-            weight_m = torch.ones_like(socre_m) * merge_size
-            weight_m[..., :tail_add] += 1
+                    slot_kv = torch.stack(residual_kv)
+                    if metric == "dot_product":
+                        merge_slot = torch.argmax(torch.mv(slot_kv[..., :d_k], cand_kv[..., :d_k])).item()
+                    elif metric == "l2":
+                        merge_slot = torch.argmin(torch.square(slot_kv[..., :d_k] - cand_kv[..., :d_k]).sum(dim=-1)).item()
+                    else:
+                        raise ValueError(f"Invalid metric: {metric}")
+                    old_weight = residual_weight[merge_slot]
+                    new_weight = old_weight + 1
+                    residual_kv[merge_slot] = (old_weight * residual_kv[merge_slot] + cand_kv) / new_weight
+                    if score_update == "max":
+                        residual_score[merge_slot] = torch.max(residual_score[merge_slot], cand_score)
+                    elif score_update == "sum":
+                        residual_score[merge_slot] = residual_score[merge_slot] + cand_score
+                    else:
+                        raise ValueError(f"Invalid args<score_update: {score_update}>")
+                    residual_weight[merge_slot] = new_weight
 
-            cache_residual_m /= weight_m[..., None]
+                residual_kv_heads.append(torch.stack(residual_kv))
+                residual_score_heads.append(torch.stack(residual_score))
+                residual_weight_heads.append(torch.stack(residual_weight))
+
+            cache_residual_m = torch.stack(residual_kv_heads)
+            socre_m = torch.stack(residual_score_heads)
+            weight_m = torch.stack(residual_weight_heads)
             # cat
             kv_status_cat = torch.cat([cache_residual_m, cache_top, kv_status[..., t_k-cache_tail:, :]], dim=-2)
             score_cat = torch.cat([socre_m, score_top, score[..., t_k-cache_tail:]], dim=-1)
@@ -528,7 +550,7 @@ def create_att_forward_args(**kwargs) -> AttForwardArgs:
         'window_pool': kwargs.get('window_pool'),
         'kernel_size': kwargs.get('kernel_size', 5),
         'out_state': kwargs.get('out_state', 0),
-        'metric': kwargs.get('metric', 'l2'),
+        'metric': kwargs.get('metric', 'dot_product'),
         'score_update': kwargs.get('score_update', 'sum'),
     }
 

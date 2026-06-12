@@ -1,5 +1,5 @@
-action: done
+action: submit
 gpus: 0
-test: false
-milestone: core_claim_plus
-notes: "Final verification passed: the gym scores ZSMerge against same-budget eviction at 20%, 10%, and 5% cache retention with reusable artifact-based evaluation and documented synthetic-benchmark limits."
+test: true
+milestone: method_runs
+notes: "Rerun the corrected dot-product ZSMerge path, regenerate standard/train/test scores, and validate before restoring any core-claim milestone."
