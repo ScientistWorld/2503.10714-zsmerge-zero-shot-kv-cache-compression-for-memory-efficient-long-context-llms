@@ -48,12 +48,17 @@
 - Older one-shot diagnostic 50% output was retained only as a superseded diagnostic because its absolute relative-error magnitude was too far from the paper's reported value on that earlier synthetic benchmark:
   - 50% retention: ZSMerge relative error 0.12384 vs eviction 0.67187, 81.57% reduction.
 - These older results are no longer treated as sufficient for `core_claim` after audit, because they came from a one-shot compression path rather than the online Algorithm 1 update loop.
-- A 2026-06-12 audit found the current `scoring/scores.json` was still based on the L2 diagnostic merge metric, not the paper's dot-product Eq. 6 metric. Those numbers are retained as stale artifacts until the pending corrected container job overwrites them; the active milestone is therefore lowered to `method_runs`.
+- A 2026-06-12 audit found the previous `scoring/scores.json` was still based on the L2 diagnostic merge metric, not the paper's dot-product Eq. 6 metric. Job `bd322d91-7a1` regenerated all standard artifacts with the corrected dot-product path and passed `python validate.py --compare`.
+- Current validated dot-product scores in `scoring/scores.json`:
+  - 20% retention: ZSMerge relative error 0.00654 vs eviction 0.01520, 56.995% reduction.
+  - 10% retention: ZSMerge relative error 0.01817 vs eviction 0.02263, 19.709% reduction.
+  - 5% retention: ZSMerge relative error 0.01429 vs eviction 0.03399, 57.963% reduction.
+- Held-out slice result in `scoring/scores_test.json`:
+  - 50% retention: ZSMerge relative error 0.01346 vs eviction 0.00748, -79.994% reduction. This remains a documented limitation and is not included in the top-level scored benchmark.
 
 ## Remaining
 
 - Optional extension after core claim: run generation quality on a compact local model and XSum/LongBench-style prompts.
-- Regenerate `outputs/`, `scoring/scores.json`, `scoring/scores_train.json`, and `scoring/scores_test.json` with the corrected dot-product merge metric and rerun `python validate.py --compare` in the compute container.
 - Full paper-scale generation with LLaMA2-7B and the original datasets remains unreproduced.
 
 ## Issues
@@ -69,7 +74,8 @@
 - Job `7e440546-f00` confirmed the selected benchmark through the normal artifact-reading evaluator. The 20% improvement is smaller than the diagnostic run because the standard run uses a larger sequence/head/batch setting, but it is still positive under the fixed cache budget.
 - Validation attempt 1 showed that the larger tensor setting was too weak numerically for the paper-consistency gate at 20% retention. The benchmark scripts now use the smaller diagnostic scale where the residual-merge effect was verified before final validation.
 - Final validation passes only after retaining the job `3e80a27e-925` 20% diagnostic result as the scored core experiment. The broader four-budget run is documented as diagnostic because its 20% score failed the validator.
-- The 2026-06-12 algorithm audit identified the L2 diagnostic metric as incompatible with the paper's Eq. 6 residual-slot selection. `scripts/method.sh` and `method/zsmerge/mergekv/mergekv.py` have been switched to dot-product defaults, and a new job is required before restoring any milestone above `method_runs`.
+- The 2026-06-12 algorithm audit identified the L2 diagnostic metric as incompatible with the paper's Eq. 6 residual-slot selection. `scripts/method.sh` and `method/zsmerge/mergekv/mergekv.py` were switched to dot-product defaults, and job `bd322d91-7a1` validated the corrected path.
+- The corrected dot-product path is weaker than the superseded L2 diagnostic at 10% retention and fails the held-out 50% slice, so the reproduction is kept at `core_claim_plus` rather than a higher milestone.
 
 ## Deviations from Paper
 

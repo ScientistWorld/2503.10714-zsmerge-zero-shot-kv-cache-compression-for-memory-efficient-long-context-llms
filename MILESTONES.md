@@ -1,6 +1,6 @@
 # Reproduction Milestones
 
-**Current: method_runs**
+**Current: core_claim_plus**
 
 ## Progress Log
 
@@ -48,5 +48,10 @@
 - Updated the standard method script and HuggingFace extension defaults to dot-product merging, and replaced the extension's prefill chunk averaging with the same fusion-count residual merge operator.
 - Lowered the active milestone while a fresh container job regenerates artifacts and scores from the corrected paper-metric path.
 
+### [2026-06-12 23:04] - core_claim_plus
+- Job `bd322d91-7a1` completed the corrected dot-product standard run, regenerated baseline/method artifacts, wrote `scores.json`, `scores_train.json`, and `scores_test.json`, and passed `python validate.py --compare`.
+- ZSMerge outperformed same-budget eviction on the scored 20%, 10%, and 5% cache-retention settings while reporting cache-retention and residual-slot constraints.
+- Reproduced error reductions: 56.995% at 20% retention, 19.709% at 10% retention, and 57.963% at 5% retention.
+
 ## Stop Justification
-- Not stopped; a corrected validation job is being submitted.
+- Final verification complete at `core_claim_plus`. The reusable gym is packaged and validated; full paper-scale 7B generation experiments remain out of scope for this scaled reproduction.
