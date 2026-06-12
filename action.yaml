@@ -1,8 +1,8 @@
 # IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends. Sleeping blocks the entire pipeline.
-action: submit
-gpus: 1
-test: true
+action: done
+gpus: 0
+test: false
 milestone: core_claim_plus
-notes: "Core claim reproduced across four cache budgets. Rerun after moving the attention-problem generator into data/ and making the eviction baseline independent from method/."
+notes: "Core claim reproduced across four cache budgets; refactored data/method/baseline split verified by job 37663fb5-b1f with validate.py --compare passing."

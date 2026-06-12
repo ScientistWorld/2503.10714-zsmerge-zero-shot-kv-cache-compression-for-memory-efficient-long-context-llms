@@ -24,4 +24,9 @@
 - `python validate.py --compare` passed, including import-separation checks and the output-artifact evaluation contract.
 - Moved the deterministic attention-problem generator into `data/` and made the eviction baseline independent from `method/`; a follow-up verification job will rerun the same benchmark after this cleanup.
 
+### [2026-06-12 21:44] - core_claim_plus
+- Job `37663fb5-b1f` verified the refactored data/method/baseline split with exit code 0.
+- The rerun reproduced the same ZSMerge and eviction scores and `python validate.py --compare` passed all checks.
+- Reproduction environment is packaged and reusable at the `core_claim_plus` milestone.
+
 ## Stop Justification
