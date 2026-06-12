@@ -1,0 +1,37 @@
+{
+  "_slice": "test",
+  "experiments": {
+    "attention_reconstruction_50pct": {
+      "results": {
+        "eviction": {
+          "relative_error": 0.007478252053260803,
+          "error_reduction_pct": 0.0,
+          "cache_retention_pct": 50.0,
+          "residual_slots": 0.0
+        },
+        "zsmerge": {
+          "relative_error": 0.01271498017013073,
+          "error_reduction_pct": -70.02609807176148,
+          "cache_retention_pct": 50.0,
+          "residual_slots": 2.0
+        }
+      }
+    },
+    "attention_reconstruction_5pct": {
+      "results": {
+        "eviction": {
+          "relative_error": 0.0339871346950531,
+          "error_reduction_pct": 0.0,
+          "cache_retention_pct": 5.078125,
+          "residual_slots": 0.0
+        },
+        "zsmerge": {
+          "relative_error": 0.012895611114799976,
+          "error_reduction_pct": 62.057374855206724,
+          "cache_retention_pct": 5.078125,
+          "residual_slots": 2.0
+        }
+      }
+    }
+  }
+}
