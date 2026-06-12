@@ -4,5 +4,5 @@
 action: submit
 gpus: 0
 test: true
-milestone: none
-notes: "Resubmit CPU smoke verification for the repaired online ZSMerge Algorithm 1 implementation against same-budget eviction at 20%, 10%, and 5% cache retention."
+milestone: method_runs
+notes: "Run corrected online ZSMerge benchmark with Algorithm 1 update order and prefix-wide independent synthetic queries against same-budget eviction."

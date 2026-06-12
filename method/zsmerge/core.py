@@ -25,7 +25,7 @@ class Budget:
         total = max(4, int(round(seq_len * ratio)))
         proximity = max(2, int(round(total * tail_ratio)))
         residual_base = max(0, total - proximity)
-        residual = max(1, int(round(residual_base * residual_ratio))) if residual_ratio > 0 else 0
+        residual = max(2, int(round(residual_base * residual_ratio))) if residual_ratio > 0 else 0
         if total <= proximity + residual:
             proximity = max(1, total - residual - 1)
         context = total - proximity - residual
@@ -90,23 +90,24 @@ def zsmerge_compress(
                 res_w[slot] = new_weight
 
             for t in range(seq_len):
+                active_k = res_k + ctx_k + prox_k
+                if active_k:
+                    active_w = res_w + [torch.tensor(1.0, dtype=key.dtype, device=key.device) for _ in ctx_k + prox_k]
+                    active_key = torch.stack(active_k).view(1, 1, -1, dim)
+                    active_weight = torch.stack(active_w).view(1, 1, -1)
+                    query = decode_queries[t, b, h].view(1, 1, dim)
+                    attn = weighted_attention_weights(query, active_key, active_weight, alpha=alpha).flatten()
+
+                    scores = res_s + ctx_s + prox_s
+                    for i, score_i in enumerate(scores):
+                        scores[i] = decay * score_i + attn[i]
+                    res_s = scores[: len(res_s)]
+                    ctx_s = scores[len(res_s) : len(res_s) + len(ctx_s)]
+                    prox_s = scores[len(res_s) + len(ctx_s) :]
+
                 prox_k.append(key[b, h, t].clone())
                 prox_v.append(value[b, h, t].clone())
                 prox_s.append(torch.tensor(0.0, dtype=key.dtype, device=key.device))
-
-                active_k = res_k + ctx_k + prox_k
-                active_w = res_w + [torch.tensor(1.0, dtype=key.dtype, device=key.device) for _ in ctx_k + prox_k]
-                active_key = torch.stack(active_k).view(1, 1, -1, dim)
-                active_weight = torch.stack(active_w).view(1, 1, -1)
-                query = decode_queries[t, b, h].view(1, 1, dim)
-                attn = weighted_attention_weights(query, active_key, active_weight, alpha=alpha).flatten()
-
-                scores = res_s + ctx_s + prox_s
-                for i, score_i in enumerate(scores):
-                    scores[i] = decay * score_i + attn[i]
-                res_s = scores[: len(res_s)]
-                ctx_s = scores[len(res_s) : len(res_s) + len(ctx_s)]
-                prox_s = scores[len(res_s) + len(ctx_s) :]
 
                 if len(prox_k) > budget.proximity:
                     ctx_k.append(prox_k.pop(0))

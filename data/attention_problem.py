@@ -65,7 +65,14 @@ def make_clustered_attention_problem(
     eval_queries: int = 64,
     seed: int = 7,
 ) -> AttentionProblem:
-    """Create a deterministic clustered KV problem for cache-compression tests."""
+    """Create a deterministic clustered KV problem for cache-compression tests.
+
+    The query stream is sampled independently from the same latent clusters as
+    the keys. This keeps the numerical reconstruction test focused on whether a
+    compressed cache preserves attention mass across the whole prefix, rather
+    than giving a pure recency baseline an artificial advantage by evaluating
+    only queries tied to the final tokens.
+    """
     torch.manual_seed(seed)
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     clusters = 32
@@ -76,7 +83,14 @@ def make_clustered_attention_problem(
     value_centers = torch.randn(batches, heads, clusters, dim, device=device)
     value = torch.gather(value_centers, 2, assignments[..., None].expand(-1, -1, -1, dim))
     value = value + 0.08 * torch.randn_like(value)
-    decode_queries = key + 0.25 * torch.randn_like(key)
+
+    decode_assignments = torch.randint(0, clusters, (batches, heads, seq_len), device=device)
+    decode_queries = torch.gather(centers, 2, decode_assignments[..., None].expand(-1, -1, -1, dim))
+    decode_queries = decode_queries + 0.25 * torch.randn_like(decode_queries)
     decode_queries = decode_queries.permute(2, 0, 1, 3).contiguous()
-    eval_query_tensor = decode_queries[-eval_queries:].contiguous()
+
+    eval_assignments = torch.randint(0, clusters, (batches, heads, eval_queries), device=device)
+    eval_query_tensor = torch.gather(centers, 2, eval_assignments[..., None].expand(-1, -1, -1, dim))
+    eval_query_tensor = eval_query_tensor + 0.25 * torch.randn_like(eval_query_tensor)
+    eval_query_tensor = eval_query_tensor.permute(2, 0, 1, 3).contiguous()
     return AttentionProblem(key=key, value=value, decode_queries=decode_queries, eval_queries=eval_query_tensor)

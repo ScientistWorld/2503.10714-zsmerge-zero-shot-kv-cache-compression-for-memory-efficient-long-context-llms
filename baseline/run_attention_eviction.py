@@ -44,21 +44,22 @@ def online_eviction_compress(
             prox_k, prox_v, prox_s = [], [], []
             ctx_k, ctx_v, ctx_s = [], [], []
             for t in range(seq_len):
+                active_k = ctx_k + prox_k
+                if active_k:
+                    active_key = torch.stack(active_k).view(1, 1, -1, dim)
+                    active_weight = torch.ones(1, 1, len(active_k), dtype=key.dtype, device=key.device)
+                    query = decode_queries[t, b, h].view(1, 1, dim)
+                    attn = weighted_attention_weights(query, active_key, active_weight, alpha=0.0).flatten()
+
+                    scores = ctx_s + prox_s
+                    for i, score_i in enumerate(scores):
+                        scores[i] = decay * score_i + attn[i]
+                    ctx_s = scores[: len(ctx_s)]
+                    prox_s = scores[len(ctx_s) :]
+
                 prox_k.append(key[b, h, t].clone())
                 prox_v.append(value[b, h, t].clone())
                 prox_s.append(torch.tensor(0.0, dtype=key.dtype, device=key.device))
-
-                active_k = ctx_k + prox_k
-                active_key = torch.stack(active_k).view(1, 1, -1, dim)
-                active_weight = torch.ones(1, 1, len(active_k), dtype=key.dtype, device=key.device)
-                query = decode_queries[t, b, h].view(1, 1, dim)
-                attn = weighted_attention_weights(query, active_key, active_weight, alpha=0.0).flatten()
-
-                scores = ctx_s + prox_s
-                for i, score_i in enumerate(scores):
-                    scores[i] = decay * score_i + attn[i]
-                ctx_s = scores[: len(ctx_s)]
-                prox_s = scores[len(ctx_s) :]
 
                 if len(prox_k) > proximity_budget:
                     ctx_k.append(prox_k.pop(0))

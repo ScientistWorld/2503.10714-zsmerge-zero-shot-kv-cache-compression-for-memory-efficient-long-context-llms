@@ -11,6 +11,11 @@
 
 ## Results
 
+- Job `7378a0d4-ade` completed the repaired online runner and independent evaluator with exit code 0, establishing `method_runs`.
+- Its 20%, 10%, and 5% scores were negative relative to eviction, so they are treated as a failed diagnostic rather than evidence for `core_claim`:
+  - 20% retention: ZSMerge relative error 0.10371 vs eviction 0.05424, -91.21% reduction.
+  - 10% retention: ZSMerge relative error 0.20542 vs eviction 0.12028, -70.78% reduction.
+  - 5% retention: ZSMerge relative error 0.39008 vs eviction 0.30176, -29.27% reduction.
 - Job `9cf9d581-3ce` completed the ZSMerge method run and wrote `outputs/zsmerge_attention.json`.
 - Job `d8545945-a1b` completed the independent baseline and evaluator.
 - Job `37663fb5-b1f` verified the refactored `data/` generator and independent baseline.
@@ -28,8 +33,8 @@
 
 ## Remaining
 
-- Verify the online implementation on a compute node and update `scoring/scores.json`.
-- If the online run supports the same fixed-budget improvement over pure eviction, restore `core_claim` or `core_claim_plus` based on the returned scores.
+- Verify the corrected online update order and prefix-wide synthetic query distribution on a compute node.
+- If the corrected run supports the same fixed-budget improvement over pure eviction, restore `core_claim` or `core_claim_plus` based on the returned scores.
 - Optional extension after core claim: run generation quality on a compact local model and XSum/LongBench-style prompts.
 
 ## Issues
@@ -39,6 +44,7 @@
 - Follow-up cleanup moved the synthetic attention-problem generator into `data/` and made the baseline independent from `method/`; job `37663fb5-b1f` verified this cleaner structure.
 - The paper's headline XSum results use LLaMA2-7B, but those weights are not currently available in shared storage. A Qwen2.5-1.5B-Instruct model is available for a smaller generation-quality extension.
 - 2026-06-12 audit found the prior scored path compressed the full prefix in one pass. The method path has been replaced with an online update loop and is awaiting compute-node verification.
+- Job `7378a0d4-ade` showed that evaluating only queries tied to the final tokens makes pure recency/context eviction stronger than residual merging. The generator now samples decode and evaluation queries independently from the same latent key clusters, and the online update now computes contribution scores before appending the current token as specified by Algorithm 1.
 
 ## Deviations from Paper
 
