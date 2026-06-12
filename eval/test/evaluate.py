@@ -146,14 +146,10 @@ def score_one(
     if method == "eviction":
         error_reduction = 0.0
     else:
-        existing = metrics.get("error_reduction_pct")
-        if isinstance(existing, (int, float)):
-            error_reduction = float(existing)
-        else:
-            eviction_error = eviction_error_for(exp_name, metrics, artifacts)
-            if eviction_error is None or eviction_error == 0.0:
-                raise ValueError(f"{method}:{exp_name} needs eviction_relative_error to compute error_reduction_pct")
-            error_reduction = 100.0 * (eviction_error - relative_error) / eviction_error
+        eviction_error = eviction_error_for(exp_name, metrics, artifacts)
+        if eviction_error is None or eviction_error == 0.0:
+            raise ValueError(f"{method}:{exp_name} needs eviction_relative_error to compute error_reduction_pct")
+        error_reduction = 100.0 * (eviction_error - relative_error) / eviction_error
 
     return {
         "relative_error": float(relative_error),
@@ -184,12 +180,9 @@ def build_scores(args: argparse.Namespace) -> Dict[str, Any]:
         for method in methods:
             raw_metrics = artifacts[method]["experiments"].get(exp_name)
             if not isinstance(raw_metrics, Mapping):
-                if required_methods:
-                    raise SystemExit(f"{method} was scored on train but has no {exp_name} test metrics")
-                continue
+                raise SystemExit(f"{method} has no selected {SLICE_NAME} metrics for {exp_name}")
             exp_results[method] = score_one(exp_name, method, raw_metrics, artifacts)
-        if exp_results:
-            scores["experiments"][exp_name] = {"results": exp_results}
+        scores["experiments"][exp_name] = {"results": exp_results}
 
     if not scores["experiments"]:
         selected = ", ".join(sorted(include))

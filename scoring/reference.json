@@ -5,10 +5,10 @@
       "weight": 0.25,
       "primary_metric": "relative_error",
       "metrics": {
-        "relative_error": {"higher_is_better": false, "coefficient": -1.0},
-        "error_reduction_pct": {"higher_is_better": true, "coefficient": 0.8},
-        "cache_retention_pct": {"higher_is_better": false, "coefficient": -0.2},
-        "residual_slots": {"higher_is_better": false, "coefficient": -0.05}
+        "relative_error": {"higher_is_better": false, "coefficient": -1.0, "description": "Mean relative reconstruction error against full attention at the declared cache budget."},
+        "error_reduction_pct": {"higher_is_better": true, "coefficient": 0.8, "description": "Percent error reduction versus same-budget eviction, recomputed from relative errors."},
+        "cache_retention_pct": {"higher_is_better": false, "coefficient": -0.2, "description": "Declared percent of the original KV cache retained by the compressed representation."},
+        "residual_slots": {"higher_is_better": false, "coefficient": -0.05, "description": "Number of residual merge slots used, penalizing unconstrained extra memory."}
       },
       "results": {
         "eviction": {"type": "baseline", "relative_error": 0.00250, "error_reduction_pct": 0.0, "cache_retention_pct": 50.0},
@@ -20,10 +20,10 @@
       "weight": 0.25,
       "primary_metric": "error_reduction_pct",
       "metrics": {
-        "relative_error": {"higher_is_better": false, "coefficient": -1.0},
-        "error_reduction_pct": {"higher_is_better": true, "coefficient": 1.0},
-        "cache_retention_pct": {"higher_is_better": false, "coefficient": -0.2},
-        "residual_slots": {"higher_is_better": false, "coefficient": -0.05}
+        "relative_error": {"higher_is_better": false, "coefficient": -1.0, "description": "Mean relative reconstruction error against full attention at the declared cache budget."},
+        "error_reduction_pct": {"higher_is_better": true, "coefficient": 1.0, "description": "Percent error reduction versus same-budget eviction, recomputed from relative errors."},
+        "cache_retention_pct": {"higher_is_better": false, "coefficient": -0.2, "description": "Declared percent of the original KV cache retained by the compressed representation."},
+        "residual_slots": {"higher_is_better": false, "coefficient": -0.05, "description": "Number of residual merge slots used, penalizing unconstrained extra memory."}
       },
       "results": {
         "eviction": {"type": "baseline", "error_reduction_pct": 0.0, "cache_retention_pct": 20.0},
@@ -35,10 +35,10 @@
       "weight": 0.25,
       "primary_metric": "error_reduction_pct",
       "metrics": {
-        "relative_error": {"higher_is_better": false, "coefficient": -1.0},
-        "error_reduction_pct": {"higher_is_better": true, "coefficient": 1.0},
-        "cache_retention_pct": {"higher_is_better": false, "coefficient": -0.2},
-        "residual_slots": {"higher_is_better": false, "coefficient": -0.05}
+        "relative_error": {"higher_is_better": false, "coefficient": -1.0, "description": "Mean relative reconstruction error against full attention at the declared cache budget."},
+        "error_reduction_pct": {"higher_is_better": true, "coefficient": 1.0, "description": "Percent error reduction versus same-budget eviction, recomputed from relative errors."},
+        "cache_retention_pct": {"higher_is_better": false, "coefficient": -0.2, "description": "Declared percent of the original KV cache retained by the compressed representation."},
+        "residual_slots": {"higher_is_better": false, "coefficient": -0.05, "description": "Number of residual merge slots used, penalizing unconstrained extra memory."}
       },
       "results": {
         "eviction": {"type": "baseline", "error_reduction_pct": 0.0, "cache_retention_pct": 10.0},
@@ -50,10 +50,10 @@
       "weight": 0.25,
       "primary_metric": "error_reduction_pct",
       "metrics": {
-        "relative_error": {"higher_is_better": false, "coefficient": -1.0},
-        "error_reduction_pct": {"higher_is_better": true, "coefficient": 1.0},
-        "cache_retention_pct": {"higher_is_better": false, "coefficient": -0.2},
-        "residual_slots": {"higher_is_better": false, "coefficient": -0.05}
+        "relative_error": {"higher_is_better": false, "coefficient": -1.0, "description": "Mean relative reconstruction error against full attention at the declared cache budget."},
+        "error_reduction_pct": {"higher_is_better": true, "coefficient": 1.0, "description": "Percent error reduction versus same-budget eviction, recomputed from relative errors."},
+        "cache_retention_pct": {"higher_is_better": false, "coefficient": -0.2, "description": "Declared percent of the original KV cache retained by the compressed representation."},
+        "residual_slots": {"higher_is_better": false, "coefficient": -0.05, "description": "Number of residual merge slots used, penalizing unconstrained extra memory."}
       },
       "results": {
         "eviction": {"type": "baseline", "error_reduction_pct": 0.0, "cache_retention_pct": 5.0},
