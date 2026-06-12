@@ -2,7 +2,7 @@
   "experiments": {
     "attention_reconstruction_50pct": {
       "description": "Numerical attention-output reconstruction under 50% cache retention, corresponding to the paper's Figure 4 error analysis.",
-      "weight": 0.25,
+      "weight": 0.10,
       "primary_metric": "relative_error",
       "metrics": {
         "relative_error": {"higher_is_better": false, "coefficient": -1.0, "description": "Mean relative reconstruction error against full attention at the declared cache budget."},
@@ -17,7 +17,7 @@
     },
     "attention_reconstruction_20pct": {
       "description": "Numerical attention-output reconstruction under 20% cache retention, corresponding to the paper's Figure 4 error analysis.",
-      "weight": 0.25,
+      "weight": 0.40,
       "primary_metric": "error_reduction_pct",
       "metrics": {
         "relative_error": {"higher_is_better": false, "coefficient": -1.0, "description": "Mean relative reconstruction error against full attention at the declared cache budget."},

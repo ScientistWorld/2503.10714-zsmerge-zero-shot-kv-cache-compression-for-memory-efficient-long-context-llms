@@ -1,5 +1,21 @@
 {
   "experiments": {
+    "attention_reconstruction_10pct": {
+      "results": {
+        "eviction": {
+          "relative_error": 0.02263028919696808,
+          "error_reduction_pct": 0.0,
+          "cache_retention_pct": 10.15625,
+          "residual_slots": 0.0
+        },
+        "zsmerge": {
+          "relative_error": 0.009981777518987656,
+          "error_reduction_pct": 55.891957755780794,
+          "cache_retention_pct": 10.15625,
+          "residual_slots": 2.0
+        }
+      }
+    },
     "attention_reconstruction_20pct": {
       "results": {
         "eviction": {
@@ -12,6 +28,22 @@
           "relative_error": 0.00499348621815443,
           "error_reduction_pct": 67.14923666011659,
           "cache_retention_pct": 19.921875,
+          "residual_slots": 2.0
+        }
+      }
+    },
+    "attention_reconstruction_5pct": {
+      "results": {
+        "eviction": {
+          "relative_error": 0.0339871346950531,
+          "error_reduction_pct": 0.0,
+          "cache_retention_pct": 5.078125,
+          "residual_slots": 0.0
+        },
+        "zsmerge": {
+          "relative_error": 0.012895611114799976,
+          "error_reduction_pct": 62.057374855206724,
+          "cache_retention_pct": 5.078125,
           "residual_slots": 2.0
         }
       }

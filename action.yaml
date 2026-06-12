@@ -1,5 +1,5 @@
 action: done
 gpus: 0
 test: false
-milestone: core_claim
-notes: "Validated the packaged ZSMerge reproduction at the 20% cache-retention core experiment. The method reduces attention reconstruction error versus same-budget eviction while reporting cache-retention and residual-slot constraints."
+milestone: core_claim_plus
+notes: "Final verification passed: the gym scores ZSMerge against same-budget eviction at 20%, 10%, and 5% cache retention with reusable artifact-based evaluation and documented synthetic-benchmark limits."

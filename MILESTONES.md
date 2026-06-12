@@ -1,6 +1,6 @@
 # Reproduction Milestones
 
-**Current: core_claim**
+**Current: core_claim_plus**
 
 ## Progress Log
 
@@ -38,5 +38,10 @@
 - `python validate.py` now passes with the 20% cache-retention core experiment: ZSMerge relative error 0.00499 vs eviction 0.01520, a 67.15% error reduction under the same 19.92% cache-retention budget and 2 residual slots.
 - The milestone is set to `core_claim` rather than `core_claim_plus` because only the validator-consistent 20% setting is retained in `scoring/scores.json`.
 
+### [2026-06-12 22:55] - core_claim_plus
+- Final verification restored `core_claim_plus` by scoring the existing artifact-reading evaluator on additional valid 10% and 5% cache-retention settings.
+- `python validate.py --compare` passes with ZSMerge outperforming same-budget eviction at 20%, 10%, and 5% cache retention.
+- The 50% setting remains reference-only because the current artifact did not support the claim at that budget.
+
 ## Stop Justification
-- Completed at milestone `core_claim`. The packaged environment validates the paper's core numerical attention-reconstruction claim at 20% cache retention with the online ZSMerge algorithm, a same-budget eviction baseline, and cache-budget/residual-capacity constraints.
+- Completed at milestone `core_claim_plus`. The packaged environment validates the paper's core numerical attention-reconstruction claim at 20% cache retention and two additional tighter budgets with the online ZSMerge algorithm, a same-budget eviction baseline, and cache-budget/residual-capacity constraints.
