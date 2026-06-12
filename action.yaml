@@ -1,5 +1,5 @@
 action: done
 gpus: 0
 test: false
-milestone: core_claim_plus
-notes: "Pinned the public Qwen download and aligned the optional model loader default with data/downloads; validation passes."
+milestone: core_claim
+notes: "Validated the packaged ZSMerge reproduction at the 20% cache-retention core experiment. The method reduces attention reconstruction error versus same-budget eviction while reporting cache-retention and residual-slot constraints."

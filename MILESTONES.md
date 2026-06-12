@@ -39,4 +39,4 @@
 - The milestone is set to `core_claim` rather than `core_claim_plus` because only the validator-consistent 20% setting is retained in `scoring/scores.json`.
 
 ## Stop Justification
-- Completed at milestone `core_claim_plus`.
+- Completed at milestone `core_claim`. The packaged environment validates the paper's core numerical attention-reconstruction claim at 20% cache retention with the online ZSMerge algorithm, a same-budget eviction baseline, and cache-budget/residual-capacity constraints.

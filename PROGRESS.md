@@ -47,7 +47,7 @@
 - Older one-shot diagnostic 50% output was retained only as a superseded diagnostic because its absolute relative-error magnitude was too far from the paper's reported value on that earlier synthetic benchmark:
   - 50% retention: ZSMerge relative error 0.12384 vs eviction 0.67187, 81.57% reduction.
 - These older results are no longer treated as sufficient for `core_claim` after audit, because they came from a one-shot compression path rather than the online Algorithm 1 update loop.
-- Current `scoring/scores.json` is produced by `scripts/evaluate.sh` from the materialized job `3e80a27e-925` artifacts and includes the validated 20% core experiment.
+- Current `scoring/scores.json` is produced by `scripts/evaluate.sh` from the materialized job `3e80a27e-925` artifacts and includes the validated 20% core experiment. This is the final supported milestone basis: `core_claim`.
 
 ## Remaining
 
