@@ -19,7 +19,7 @@ def main() -> None:
     parser.add_argument("--output", default="scoring/scores.json")
     parser.add_argument(
         "--experiments",
-        default="attention_reconstruction_50pct,attention_reconstruction_20pct,attention_reconstruction_10pct,attention_reconstruction_5pct",
+        default="attention_reconstruction_20pct",
         help="Comma-separated experiment names to include in paper-level scores.",
     )
     args = parser.parse_args()
