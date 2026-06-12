@@ -223,6 +223,7 @@ Thumbs.db
 
 # Core dumps
 core.*
+!**/core.py
 # Auto-added by swarm
 environment/overlay.img
 jobs/

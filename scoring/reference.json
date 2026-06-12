@@ -1,0 +1,64 @@
+{
+  "experiments": {
+    "attention_reconstruction_50pct": {
+      "description": "Numerical attention-output reconstruction under 50% cache retention, corresponding to the paper's Figure 4 error analysis.",
+      "weight": 0.25,
+      "primary_metric": "relative_error",
+      "metrics": {
+        "relative_error": {"higher_is_better": false, "coefficient": -1.0},
+        "error_reduction_pct": {"higher_is_better": true, "coefficient": 0.8},
+        "cache_retention_pct": {"higher_is_better": false, "coefficient": -0.2},
+        "residual_slots": {"higher_is_better": false, "coefficient": -0.05}
+      },
+      "results": {
+        "eviction": {"type": "baseline", "relative_error": 0.00250, "error_reduction_pct": 0.0, "cache_retention_pct": 50.0},
+        "zsmerge": {"type": "proposed", "relative_error": 0.000272, "error_reduction_pct": 89.1, "cache_retention_pct": 50.0}
+      }
+    },
+    "attention_reconstruction_20pct": {
+      "description": "Numerical attention-output reconstruction under 20% cache retention, corresponding to the paper's Figure 4 error analysis.",
+      "weight": 0.25,
+      "primary_metric": "error_reduction_pct",
+      "metrics": {
+        "relative_error": {"higher_is_better": false, "coefficient": -1.0},
+        "error_reduction_pct": {"higher_is_better": true, "coefficient": 1.0},
+        "cache_retention_pct": {"higher_is_better": false, "coefficient": -0.2},
+        "residual_slots": {"higher_is_better": false, "coefficient": -0.05}
+      },
+      "results": {
+        "eviction": {"type": "baseline", "error_reduction_pct": 0.0, "cache_retention_pct": 20.0},
+        "zsmerge": {"type": "proposed", "error_reduction_pct": 60.5, "cache_retention_pct": 20.0}
+      }
+    },
+    "attention_reconstruction_10pct": {
+      "description": "Numerical attention-output reconstruction under 10% cache retention, corresponding to the paper's Figure 4 error analysis.",
+      "weight": 0.25,
+      "primary_metric": "error_reduction_pct",
+      "metrics": {
+        "relative_error": {"higher_is_better": false, "coefficient": -1.0},
+        "error_reduction_pct": {"higher_is_better": true, "coefficient": 1.0},
+        "cache_retention_pct": {"higher_is_better": false, "coefficient": -0.2},
+        "residual_slots": {"higher_is_better": false, "coefficient": -0.05}
+      },
+      "results": {
+        "eviction": {"type": "baseline", "error_reduction_pct": 0.0, "cache_retention_pct": 10.0},
+        "zsmerge": {"type": "proposed", "error_reduction_pct": 43.8, "cache_retention_pct": 10.0}
+      }
+    },
+    "attention_reconstruction_5pct": {
+      "description": "Numerical attention-output reconstruction under 5% cache retention, corresponding to the paper's Figure 4 error analysis.",
+      "weight": 0.25,
+      "primary_metric": "error_reduction_pct",
+      "metrics": {
+        "relative_error": {"higher_is_better": false, "coefficient": -1.0},
+        "error_reduction_pct": {"higher_is_better": true, "coefficient": 1.0},
+        "cache_retention_pct": {"higher_is_better": false, "coefficient": -0.2},
+        "residual_slots": {"higher_is_better": false, "coefficient": -0.05}
+      },
+      "results": {
+        "eviction": {"type": "baseline", "error_reduction_pct": 0.0, "cache_retention_pct": 5.0},
+        "zsmerge": {"type": "proposed", "error_reduction_pct": 37.4, "cache_retention_pct": 5.0}
+      }
+    }
+  }
+}

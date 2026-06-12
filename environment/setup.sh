@@ -16,4 +16,16 @@
 
 set -e
 
-# uv pip install --system <packages>
+uv pip install --system \
+  torch==2.5.1 --index-url https://download.pytorch.org/whl/cu124
+
+uv pip install --system \
+  transformers==4.47.1 \
+  'accelerate>=0.26.0' \
+  sentencepiece \
+  protobuf \
+  python-dotenv \
+  rouge \
+  pandas \
+  tqdm \
+  numpy

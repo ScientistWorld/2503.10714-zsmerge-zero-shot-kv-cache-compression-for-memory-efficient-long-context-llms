@@ -13,8 +13,21 @@ set -e
 
 cd /home/user
 
-# Example: train a model
-python method/train.py --epochs 10 --lr 0.001
+python method/run_attention_reconstruction.py \
+  --seq-len 768 \
+  --dim 64 \
+  --heads 8 \
+  --batches 12 \
+  --eval-queries 96 \
+  --output outputs/zsmerge_attention.json
 
-# Example: evaluate
-bash scripts/evaluate.sh checkpoints/best.pt
+python baseline/run_attention_eviction.py \
+  --seq-len 768 \
+  --dim 64 \
+  --heads 8 \
+  --batches 12 \
+  --eval-queries 96 \
+  --output outputs/eviction_attention.json
+
+bash scripts/evaluate.sh
+python validate.py --compare

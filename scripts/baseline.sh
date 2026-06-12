@@ -17,4 +17,5 @@ set -e
 
 cd /home/user
 
-# TODO: run baseline
+python baseline/run_attention_eviction.py --output outputs/eviction_attention.json "$@"
+bash scripts/evaluate.sh
