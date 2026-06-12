@@ -7,6 +7,7 @@
 - Reworked the standalone attention-reconstruction reproduction to execute the paper's online cache lifecycle: proximity tokens age into context memory, the lowest-score context token is evicted when context is full, evicted tokens enter residual slots, and full residual slots merge by key similarity with fusion-count compensation.
 - Added a same-budget pure eviction baseline and an evaluator that reads output artifacts without importing from `method/`.
 - Audit found the evaluator structure sound: no hardcoded reproduced scores exist, `eval/` is independent from `method/`, and `python validate.py --reference-only` previously passed. The same audit also found the old method runner was offline rather than online, which this turn fixes.
+- Follow-up audit on 2026-06-12 confirmed Python compilation and `python validate.py --reference-only` pass after the online rewrite.
 
 ## Results
 
@@ -23,7 +24,7 @@
 - Diagnostic 50% output is retained in `outputs/` but not included in paper-level `scores.json` because its absolute relative-error magnitude is too far from the paper's reported value on the synthetic benchmark:
   - 50% retention: ZSMerge relative error 0.12384 vs eviction 0.67187, 81.57% reduction.
 - These older results are no longer treated as sufficient for `core_claim` after audit, because they came from a one-shot compression path rather than the online Algorithm 1 update loop.
-- Current submission will regenerate 20%, 10%, and 5% scores with the online implementation.
+- Current submission will regenerate 20%, 10%, and 5% scores with the online implementation; `scoring/scores.json` is deliberately empty until that job completes.
 
 ## Remaining
 

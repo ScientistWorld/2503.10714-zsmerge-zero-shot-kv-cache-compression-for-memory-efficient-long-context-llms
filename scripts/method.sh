@@ -10,5 +10,15 @@ set -e
 
 cd /home/user
 
-python method/run_attention_reconstruction.py --output outputs/zsmerge_attention.json "$@"
-bash scripts/evaluate.sh
+python method/run_attention_reconstruction.py \
+  --seq-len 512 \
+  --dim 64 \
+  --heads 8 \
+  --batches 4 \
+  --eval-queries 64 \
+  --output outputs/zsmerge_attention.json \
+  "$@"
+
+if [ "${RUN_EVAL:-1}" = "1" ]; then
+  bash scripts/evaluate.sh --experiments attention_reconstruction_20pct,attention_reconstruction_10pct,attention_reconstruction_5pct
+fi

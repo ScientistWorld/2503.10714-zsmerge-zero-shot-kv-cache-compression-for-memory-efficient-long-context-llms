@@ -17,5 +17,15 @@ set -e
 
 cd /home/user
 
-python baseline/run_attention_eviction.py --output outputs/eviction_attention.json "$@"
-bash scripts/evaluate.sh
+python baseline/run_attention_eviction.py \
+  --seq-len 512 \
+  --dim 64 \
+  --heads 8 \
+  --batches 4 \
+  --eval-queries 64 \
+  --output outputs/eviction_attention.json \
+  "$@"
+
+if [ "${RUN_EVAL:-1}" = "1" ]; then
+  bash scripts/evaluate.sh --experiments attention_reconstruction_20pct,attention_reconstruction_10pct,attention_reconstruction_5pct
+fi
