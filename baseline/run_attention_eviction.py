@@ -11,11 +11,76 @@ sys.path.insert(0, str(ROOT))
 import torch
 
 from data.attention_problem import (
-    contribution_scores,
     full_attention,
     make_clustered_attention_problem,
     weighted_attention,
+    weighted_attention_weights,
 )
+
+
+def online_eviction_compress(
+    key: torch.Tensor,
+    value: torch.Tensor,
+    decode_queries: torch.Tensor,
+    total_budget: int,
+    tail_ratio: float = 0.5,
+    decay: float = 0.98,
+) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
+    """Online proximity/context eviction baseline with no residual memory."""
+    batch, heads, seq_len, dim = key.shape
+    proximity_budget = max(2, int(round(total_budget * tail_ratio)))
+    context_budget = total_budget - proximity_budget
+    if context_budget < 1:
+        raise ValueError("total budget too small for eviction baseline")
+
+    compressed_key_chunks = []
+    compressed_value_chunks = []
+    compressed_weight_chunks = []
+    for b in range(batch):
+        per_head_key = []
+        per_head_value = []
+        per_head_weight = []
+        for h in range(heads):
+            prox_k, prox_v, prox_s = [], [], []
+            ctx_k, ctx_v, ctx_s = [], [], []
+            for t in range(seq_len):
+                prox_k.append(key[b, h, t].clone())
+                prox_v.append(value[b, h, t].clone())
+                prox_s.append(torch.tensor(0.0, dtype=key.dtype, device=key.device))
+
+                active_k = ctx_k + prox_k
+                active_key = torch.stack(active_k).view(1, 1, -1, dim)
+                active_weight = torch.ones(1, 1, len(active_k), dtype=key.dtype, device=key.device)
+                query = decode_queries[t, b, h].view(1, 1, dim)
+                attn = weighted_attention_weights(query, active_key, active_weight, alpha=0.0).flatten()
+
+                scores = ctx_s + prox_s
+                for i, score_i in enumerate(scores):
+                    scores[i] = decay * score_i + attn[i]
+                ctx_s = scores[: len(ctx_s)]
+                prox_s = scores[len(ctx_s) :]
+
+                if len(prox_k) > proximity_budget:
+                    ctx_k.append(prox_k.pop(0))
+                    ctx_v.append(prox_v.pop(0))
+                    ctx_s.append(prox_s.pop(0))
+
+                if len(ctx_k) > context_budget:
+                    evict = torch.argmin(torch.stack(ctx_s)).item()
+                    ctx_k.pop(evict)
+                    ctx_v.pop(evict)
+                    ctx_s.pop(evict)
+
+            head_k = prox_k + ctx_k
+            head_v = prox_v + ctx_v
+            per_head_key.append(torch.stack(head_k))
+            per_head_value.append(torch.stack(head_v))
+            per_head_weight.append(torch.ones(len(head_k), dtype=key.dtype, device=key.device))
+        compressed_key_chunks.append(torch.stack(per_head_key))
+        compressed_value_chunks.append(torch.stack(per_head_value))
+        compressed_weight_chunks.append(torch.stack(per_head_weight))
+
+    return torch.stack(compressed_key_chunks), torch.stack(compressed_value_chunks), torch.stack(compressed_weight_chunks)
 
 
 def run_eviction_reconstruction(
@@ -37,27 +102,17 @@ def run_eviction_reconstruction(
     )
     key = problem.key
     value = problem.value
-    score_queries = problem.score_queries
-    score = contribution_scores(score_queries, key)
-    full = torch.stack([full_attention(q, key, value) for q in score_queries])
+    decode_queries = problem.decode_queries
+    eval_queries_tensor = problem.eval_queries
+    full = torch.stack([full_attention(q, key, value) for q in eval_queries_tensor])
 
     results: dict[str, dict[str, float]] = {}
     for ratio in ratios:
         total_budget = max(4, int(round(seq_len * ratio)))
-        proximity = max(2, int(round(total_budget * 0.5)))
-        context = total_budget - proximity
-        prefix_len = seq_len - proximity
-        top_idx = torch.topk(score[:, :, :prefix_len], k=min(context, prefix_len), dim=-1).indices
-        top_idx = torch.sort(top_idx, dim=-1).values
-        gather = top_idx[..., None].expand(-1, -1, -1, dim)
-        context_key = torch.gather(key[:, :, :prefix_len], 2, gather)
-        context_value = torch.gather(value[:, :, :prefix_len], 2, gather)
-        prox_key = key[:, :, seq_len - proximity :]
-        prox_value = value[:, :, seq_len - proximity :]
-        compressed_key = torch.cat([context_key, prox_key], dim=2)
-        compressed_value = torch.cat([context_value, prox_value], dim=2)
-        fusion_weight = torch.ones(compressed_key.shape[:-1], dtype=key.dtype, device=key.device)
-        out = torch.stack([weighted_attention(q, compressed_key, compressed_value, fusion_weight, alpha=0.0) for q in score_queries])
+        compressed_key, compressed_value, fusion_weight = online_eviction_compress(key, value, decode_queries, total_budget)
+        out = torch.stack(
+            [weighted_attention(q, compressed_key, compressed_value, fusion_weight, alpha=0.0) for q in eval_queries_tensor]
+        )
         denom = torch.linalg.vector_norm(full, dim=-1).clamp_min(1.0e-8)
         err = (torch.linalg.vector_norm(out - full, dim=-1) / denom).mean().item()
         results[f"attention_reconstruction_{int(ratio * 100)}pct"] = {

@@ -1,8 +1,8 @@
 # IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends. Sleeping blocks the entire pipeline.
-action: pending
-gpus: 1
-test: false
-milestone: core_claim
-notes: ""
+action: submit
+gpus: 0
+test: true
+milestone: none
+notes: "Verify the repaired online ZSMerge Algorithm 1 implementation against the same-budget eviction baseline at 20%, 10%, and 5% cache retention."

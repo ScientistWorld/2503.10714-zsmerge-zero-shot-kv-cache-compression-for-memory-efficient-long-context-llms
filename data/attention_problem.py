@@ -11,7 +11,8 @@ import torch.nn.functional as F
 class AttentionProblem:
     key: torch.Tensor
     value: torch.Tensor
-    score_queries: torch.Tensor
+    decode_queries: torch.Tensor
+    eval_queries: torch.Tensor
 
 
 def full_attention(query: torch.Tensor, key: torch.Tensor, value: torch.Tensor) -> torch.Tensor:
@@ -32,6 +33,18 @@ def weighted_attention(
     scores = scores + alpha * torch.log(fusion_weight.clamp_min(1.0e-6))
     weights = F.softmax(scores, dim=-1)
     return torch.einsum("bht,bhtd->bhd", weights, value)
+
+
+def weighted_attention_weights(
+    query: torch.Tensor,
+    key: torch.Tensor,
+    fusion_weight: torch.Tensor,
+    alpha: float = 1.0,
+) -> torch.Tensor:
+    scale = 1.0 / sqrt(key.shape[-1])
+    scores = torch.einsum("bhd,bhtd->bht", query, key) * scale
+    scores = scores + alpha * torch.log(fusion_weight.clamp_min(1.0e-6))
+    return F.softmax(scores, dim=-1)
 
 
 def contribution_scores(queries: torch.Tensor, key: torch.Tensor, decay: float = 0.98) -> torch.Tensor:
@@ -63,7 +76,7 @@ def make_clustered_attention_problem(
     value_centers = torch.randn(batches, heads, clusters, dim, device=device)
     value = torch.gather(value_centers, 2, assignments[..., None].expand(-1, -1, -1, dim))
     value = value + 0.08 * torch.randn_like(value)
-    score_queries = key[:, :, -eval_queries:].mean(dim=2, keepdim=True)
-    score_queries = score_queries + 0.25 * torch.randn(batches, heads, eval_queries, dim, device=device)
-    score_queries = score_queries.permute(2, 0, 1, 3).contiguous()
-    return AttentionProblem(key=key, value=value, score_queries=score_queries)
+    decode_queries = key + 0.25 * torch.randn_like(key)
+    decode_queries = decode_queries.permute(2, 0, 1, 3).contiguous()
+    eval_query_tensor = decode_queries[-eval_queries:].contiguous()
+    return AttentionProblem(key=key, value=value, decode_queries=decode_queries, eval_queries=eval_query_tensor)

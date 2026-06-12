@@ -1,20 +1,3 @@
 {
-  "experiments": {
-    "attention_reconstruction_20pct": {
-      "results": {
-        "eviction": {
-          "relative_error": 1.4954352378845215,
-          "error_reduction_pct": 0.0,
-          "cache_retention_pct": 20.052083333333332,
-          "residual_slots": 0.0
-        },
-        "zsmerge": {
-          "relative_error": 0.222917377948761,
-          "error_reduction_pct": 85.09347831978968,
-          "cache_retention_pct": 20.052083333333332,
-          "residual_slots": 2.0
-        }
-      }
-    }
-  }
+  "experiments": {}
 }

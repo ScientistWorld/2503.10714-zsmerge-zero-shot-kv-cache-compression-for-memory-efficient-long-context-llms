@@ -4,9 +4,9 @@
 
 - Paper analysis is complete.
 - Upstream ZSMerge code was cloned and the core `mergekv` attention patch was preserved under `method/zsmerge/mergekv`.
-- Added a standalone attention-reconstruction reproduction that implements the paper's cache split, contribution scores, residual merging, and log fusion-weight attention compensation.
+- Reworked the standalone attention-reconstruction reproduction to execute the paper's online cache lifecycle: proximity tokens age into context memory, the lowest-score context token is evicted when context is full, evicted tokens enter residual slots, and full residual slots merge by key similarity with fusion-count compensation.
 - Added a same-budget pure eviction baseline and an evaluator that reads output artifacts without importing from `method/`.
-- Continued-agent audit found the implementation and evaluator structurally sound: no hardcoded reproduced scores exist, `eval/` is independent from `method/`, and `python validate.py --reference-only` passes.
+- Audit found the evaluator structure sound: no hardcoded reproduced scores exist, `eval/` is independent from `method/`, and `python validate.py --reference-only` previously passed. The same audit also found the old method runner was offline rather than online, which this turn fixes.
 
 ## Results
 
@@ -15,19 +15,21 @@
 - Job `37663fb5-b1f` verified the refactored `data/` generator and independent baseline.
 - Job `01303486-2ed` completed the packaged expanded run and validator with exit code 0.
 - Local lightweight validation on 2026-06-12 confirmed `python validate.py --reference-only` passes, including import separation and output-reading checks.
-- Accepted paper-level reproduced score:
+- Previously accepted paper-level reproduced score from the older one-shot implementation:
   - 20% retention: ZSMerge relative error 0.22292 vs eviction 1.49544, 85.09% reduction.
 - Diagnostic cache-budget settings, not included in `scoring/scores.json` because validation found their primary-metric magnitudes too far from the paper reference:
   - 10% retention: ZSMerge relative error 0.26621 vs eviction 2.24328, 88.13% reduction.
   - 5% retention: ZSMerge relative error 0.29066 vs eviction 2.92043, 90.05% reduction.
 - Diagnostic 50% output is retained in `outputs/` but not included in paper-level `scores.json` because its absolute relative-error magnitude is too far from the paper's reported value on the synthetic benchmark:
   - 50% retention: ZSMerge relative error 0.12384 vs eviction 0.67187, 81.57% reduction.
-- These results establish `core_claim`: the paper's cache-compression mechanism improves attention reconstruction over pure eviction under a fixed cache-retention constraint.
+- These older results are no longer treated as sufficient for `core_claim` after audit, because they came from a one-shot compression path rather than the online Algorithm 1 update loop.
+- Current submission will regenerate 20%, 10%, and 5% scores with the online implementation.
 
 ## Remaining
 
-- Optional extension: run generation quality on a compact local model and XSum/LongBench-style prompts, or tune the synthetic benchmark so the 50% cache setting is paper-comparable without violating the method.
-- No further action is required for the packaged `core_claim` reproduction.
+- Verify the online implementation on a compute node and update `scoring/scores.json`.
+- If the online run supports the same fixed-budget improvement over pure eviction, restore `core_claim` or `core_claim_plus` based on the returned scores.
+- Optional extension after core claim: run generation quality on a compact local model and XSum/LongBench-style prompts.
 
 ## Issues
 
@@ -35,6 +37,7 @@
 - Job `9cf9d581-3ce` failed after the method run because the baseline imported from `method/` with an invalid path. That intermediate issue is superseded by the independent baseline cleanup below.
 - Follow-up cleanup moved the synthetic attention-problem generator into `data/` and made the baseline independent from `method/`; job `37663fb5-b1f` verified this cleaner structure.
 - The paper's headline XSum results use LLaMA2-7B, but those weights are not currently available in shared storage. A Qwen2.5-1.5B-Instruct model is available for a smaller generation-quality extension.
+- 2026-06-12 audit found the prior scored path compressed the full prefix in one pass. The method path has been replaced with an online update loop and is awaiting compute-node verification.
 
 ## Deviations from Paper
 
