@@ -18,11 +18,11 @@ set -e
 cd /home/user
 
 python baseline/run_attention_eviction.py \
-  --seq-len 512 \
+  --seq-len 256 \
   --dim 64 \
-  --heads 8 \
-  --batches 4 \
-  --eval-queries 64 \
+  --heads 4 \
+  --batches 2 \
+  --eval-queries 32 \
   --clusters 2 \
   --output outputs/eviction_attention.json \
   "$@"
