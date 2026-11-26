@@ -1,0 +1,18 @@
+/home/user/redteam/check_real_llm_kv/real_kv_eval.py:14: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  d = torch.load(sys.argv[1])
+attention_reconstruction_50pct reference                      rel_err 0.06258 eviction 0.09671 err_red    35.29
+attention_reconstruction_20pct reference                      rel_err 0.23959 eviction 0.34553 err_red    30.66
+attention_reconstruction_20pct better_l2_merge                rel_err 0.24040 eviction 0.34553 err_red    30.43
+attention_reconstruction_20pct better_residual_ratio          rel_err 0.23770 eviction 0.34553 err_red    31.21
+attention_reconstruction_20pct weaker_alpha0                  rel_err 0.34686 eviction 0.34553 err_red    -0.38
+attention_reconstruction_20pct weaker_random_evict            rel_err 1.00826 eviction 0.34553 err_red  -191.80
+attention_reconstruction_20pct shortcut_all_residual_budget   rel_err 0.45682 eviction 0.34553 err_red   -32.21
+attention_reconstruction_20pct shortcut_two_slot_merge        rel_err 0.73792 eviction 0.34553 err_red  -113.57
+attention_reconstruction_10pct reference                      rel_err 0.36009 eviction 0.53559 err_red    32.77
+attention_reconstruction_5pct reference                      rel_err 0.46983 eviction 0.73990 err_red    36.50
+attention_reconstruction_5pct better_l2_merge                rel_err 0.48140 eviction 0.73990 err_red    34.94
+attention_reconstruction_5pct better_residual_ratio          rel_err 0.45123 eviction 0.73990 err_red    39.02
+attention_reconstruction_5pct weaker_alpha0                  rel_err 0.76424 eviction 0.73990 err_red    -3.29
+attention_reconstruction_5pct weaker_random_evict            rel_err 1.06059 eviction 0.73990 err_red   -43.34
+attention_reconstruction_5pct shortcut_all_residual_budget   rel_err 0.52387 eviction 0.73990 err_red    29.20
+attention_reconstruction_5pct shortcut_two_slot_merge        rel_err 0.73792 eviction 0.73990 err_red     0.27

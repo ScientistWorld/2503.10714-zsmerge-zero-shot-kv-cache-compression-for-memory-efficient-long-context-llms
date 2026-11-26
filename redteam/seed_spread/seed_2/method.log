@@ -1,8 +1,30 @@
-usage: run_attention_reconstruction.py [-h] [--output OUTPUT]
-                                       [--seq-len SEQ_LEN] [--dim DIM]
-                                       [--heads HEADS] [--batches BATCHES]
-                                       [--eval-queries EVAL_QUERIES]
-                                       [--clusters CLUSTERS] [--seed SEED]
-                                       [--residual-ratio RESIDUAL_RATIO]
-                                       [--metric {dot_product,l2}]
-run_attention_reconstruction.py: error: argument --seed: invalid int value: 'evaluate_train'
+{
+  "attention_reconstruction_50pct": {
+    "zsmerge_relative_error": 0.01303715817630291,
+    "eviction_relative_error": 0.007433637045323849,
+    "error_reduction_pct": -75.38061243525432,
+    "cache_retention_pct": 50.0,
+    "residual_slots": 2.0
+  },
+  "attention_reconstruction_20pct": {
+    "zsmerge_relative_error": 0.01848027855157852,
+    "eviction_relative_error": 0.01517979521304369,
+    "error_reduction_pct": -21.74260780342276,
+    "cache_retention_pct": 19.921875,
+    "residual_slots": 2.0
+  },
+  "attention_reconstruction_10pct": {
+    "zsmerge_relative_error": 0.021685529500246048,
+    "eviction_relative_error": 0.022209735587239265,
+    "error_reduction_pct": 2.3602536146103565,
+    "cache_retention_pct": 10.15625,
+    "residual_slots": 2.0
+  },
+  "attention_reconstruction_5pct": {
+    "zsmerge_relative_error": 0.010760885663330555,
+    "eviction_relative_error": 0.03236249461770058,
+    "error_reduction_pct": 66.74889933409237,
+    "cache_retention_pct": 5.078125,
+    "residual_slots": 2.0
+  }
+}

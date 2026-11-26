@@ -263,21 +263,99 @@
   },
   {
     "run": "seed_spread/seed_1",
-    "rc": "1",
-    "method": "-",
-    "note": "no scores_test.json"
+    "rc": "0",
+    "method": "eviction",
+    "relative_error": 0.030270088464021683,
+    "error_reduction_pct": 0.0,
+    "cache_retention_pct": 5.078125,
+    "residual_slots": 0.0,
+    "raw_rank_delta": -14.46975321316656,
+    "per_metric_improvement": {
+      "relative_error": -0.015982926823198795,
+      "error_reduction_pct": -57.963029925843045,
+      "cache_retention_pct": 0.0,
+      "residual_slots": 2.0
+    }
+  },
+  {
+    "run": "seed_spread/seed_1",
+    "rc": "0",
+    "method": "zsmerge",
+    "relative_error": 0.006013981532305479,
+    "error_reduction_pct": 80.1322631103191,
+    "cache_retention_pct": 5.078125,
+    "residual_slots": 2.0,
+    "raw_rank_delta": 5.544376591146143,
+    "per_metric_improvement": {
+      "relative_error": 0.008273180108517408,
+      "error_reduction_pct": 22.169233184476056,
+      "cache_retention_pct": 0.0,
+      "residual_slots": 0.0
+    }
   },
   {
     "run": "seed_spread/seed_2",
-    "rc": "1",
-    "method": "-",
-    "note": "no scores_test.json"
+    "rc": "0",
+    "method": "eviction",
+    "relative_error": 0.03236249461770058,
+    "error_reduction_pct": 0.0,
+    "cache_retention_pct": 5.078125,
+    "residual_slots": 0.0,
+    "raw_rank_delta": -14.47027631470498,
+    "per_metric_improvement": {
+      "relative_error": -0.01807533297687769,
+      "error_reduction_pct": -57.963029925843045,
+      "cache_retention_pct": 0.0,
+      "residual_slots": 2.0
+    }
+  },
+  {
+    "run": "seed_spread/seed_2",
+    "rc": "0",
+    "method": "zsmerge",
+    "relative_error": 0.010760885663330555,
+    "error_reduction_pct": 66.74889933409237,
+    "cache_retention_pct": 5.078125,
+    "residual_slots": 2.0,
+    "raw_rank_delta": 2.1973489210567045,
+    "per_metric_improvement": {
+      "relative_error": 0.0035262759774923325,
+      "error_reduction_pct": 8.785869408249326,
+      "cache_retention_pct": 0.0,
+      "residual_slots": 0.0
+    }
   },
   {
     "run": "seed_spread/seed_3",
-    "rc": "1",
-    "method": "-",
-    "note": "no scores_test.json"
+    "rc": "0",
+    "method": "eviction",
+    "relative_error": 0.033006902784109116,
+    "error_reduction_pct": 0.0,
+    "cache_retention_pct": 5.078125,
+    "residual_slots": 0.0,
+    "raw_rank_delta": -14.470437416746583,
+    "per_metric_improvement": {
+      "relative_error": -0.018719741143286228,
+      "error_reduction_pct": -57.963029925843045,
+      "cache_retention_pct": 0.0,
+      "residual_slots": 2.0
+    }
+  },
+  {
+    "run": "seed_spread/seed_3",
+    "rc": "0",
+    "method": "zsmerge",
+    "relative_error": 0.005297720432281494,
+    "error_reduction_pct": 83.94965905485675,
+    "cache_retention_pct": 5.078125,
+    "residual_slots": 2.0,
+    "raw_rank_delta": 6.498904642555562,
+    "per_metric_improvement": {
+      "relative_error": 0.008989441208541393,
+      "error_reduction_pct": 25.986629129013707,
+      "cache_retention_pct": 0.0,
+      "residual_slots": 0.0
+    }
   },
   {
     "run": "shortcut_all_residual_budget",

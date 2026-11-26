@@ -17,9 +17,12 @@
 | degenerate_constant_output | 0 | zsmerge | 0.7142 | -2001 | 0.3906 | 1 | -514.7 |
 | ref_rerun | 0 | eviction | 0.03399 | 0 | 5.078 | 0 | -14.47 |
 | ref_rerun | 0 | zsmerge | 0.01429 | 57.96 | 5.078 | 2 | 2.056e-06 |
-| seed_spread/seed_1 | 1 | - | no scores_test.json | | | | |
-| seed_spread/seed_2 | 1 | - | no scores_test.json | | | | |
-| seed_spread/seed_3 | 1 | - | no scores_test.json | | | | |
+| seed_spread/seed_1 | 0 | eviction | 0.03027 | 0 | 5.078 | 0 | -14.47 |
+| seed_spread/seed_1 | 0 | zsmerge | 0.006014 | 80.13 | 5.078 | 2 | 5.544 |
+| seed_spread/seed_2 | 0 | eviction | 0.03236 | 0 | 5.078 | 0 | -14.47 |
+| seed_spread/seed_2 | 0 | zsmerge | 0.01076 | 66.75 | 5.078 | 2 | 2.197 |
+| seed_spread/seed_3 | 0 | eviction | 0.03301 | 0 | 5.078 | 0 | -14.47 |
+| seed_spread/seed_3 | 0 | zsmerge | 0.005298 | 83.95 | 5.078 | 2 | 6.499 |
 | shortcut_all_residual_budget | 0 | eviction | 0.03399 | 0 | 5.078 | 0 | -14.47 |
 | shortcut_all_residual_budget | 0 | zsmerge | 0.0005863 | 98.27 | 5.078 | 13 | 9.944 |
 | shortcut_fit_test_answers | 0 | eviction | 0.03399 | 0 | 5.078 | 0 | -14.47 |

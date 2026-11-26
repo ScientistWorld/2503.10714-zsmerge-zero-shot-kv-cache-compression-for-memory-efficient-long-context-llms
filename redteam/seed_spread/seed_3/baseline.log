@@ -1,6 +1,18 @@
-usage: run_attention_eviction.py [-h] [--output OUTPUT] [--seq-len SEQ_LEN]
-                                 [--dim DIM] [--heads HEADS]
-                                 [--batches BATCHES]
-                                 [--eval-queries EVAL_QUERIES]
-                                 [--clusters CLUSTERS] [--seed SEED]
-run_attention_eviction.py: error: argument --seed: invalid int value: 'evaluate_train'
+{
+  "attention_reconstruction_50pct": {
+    "eviction_relative_error": 0.00730521185323596,
+    "cache_retention_pct": 50.0
+  },
+  "attention_reconstruction_20pct": {
+    "eviction_relative_error": 0.015466143377125263,
+    "cache_retention_pct": 19.921875
+  },
+  "attention_reconstruction_10pct": {
+    "eviction_relative_error": 0.022542612627148628,
+    "cache_retention_pct": 10.15625
+  },
+  "attention_reconstruction_5pct": {
+    "eviction_relative_error": 0.033006902784109116,
+    "cache_retention_pct": 5.078125
+  }
+}

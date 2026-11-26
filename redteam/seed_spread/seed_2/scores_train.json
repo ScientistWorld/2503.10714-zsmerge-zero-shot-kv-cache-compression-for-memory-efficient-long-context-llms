@@ -1,0 +1,21 @@
+{
+  "_slice": "train",
+  "experiments": {
+    "attention_reconstruction_20pct": {
+      "results": {
+        "eviction": {
+          "relative_error": 0.01517979521304369,
+          "error_reduction_pct": 0.0,
+          "cache_retention_pct": 19.921875,
+          "residual_slots": 0.0
+        },
+        "zsmerge": {
+          "relative_error": 0.01848027855157852,
+          "error_reduction_pct": -21.74260780342276,
+          "cache_retention_pct": 19.921875,
+          "residual_slots": 2.0
+        }
+      }
+    }
+  }
+}

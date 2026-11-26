@@ -1,0 +1,35 @@
+{
+  "method": "zsmerge",
+  "experiments": {
+    "attention_reconstruction_20pct": {
+      "zsmerge_relative_error": 0.014604834839701653,
+      "eviction_relative_error": 0.014890019781887531,
+      "error_reduction_pct": 1.9152757777580824,
+      "cache_retention_pct": 19.921875,
+      "residual_slots": 2.0,
+      "_debug": {
+        "kept_slots": 51,
+        "P": 26,
+        "C": 23,
+        "R": 2,
+        "eviction_budget": 51,
+        "embedded_eviction_error": 0.014890019781887531
+      }
+    },
+    "attention_reconstruction_5pct": {
+      "zsmerge_relative_error": 0.028896570205688477,
+      "eviction_relative_error": 0.03115738369524479,
+      "error_reduction_pct": 7.2561082524440454,
+      "cache_retention_pct": 5.078125,
+      "residual_slots": 2.0,
+      "_debug": {
+        "kept_slots": 13,
+        "P": 6,
+        "C": 5,
+        "R": 2,
+        "eviction_budget": 13,
+        "embedded_eviction_error": 0.03115738369524479
+      }
+    }
+  }
+}

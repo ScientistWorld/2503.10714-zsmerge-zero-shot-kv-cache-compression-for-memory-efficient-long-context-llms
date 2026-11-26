@@ -1,1 +1,21 @@
-No method output artifacts found under outputs/.
+{
+  "_slice": "train",
+  "experiments": {
+    "attention_reconstruction_20pct": {
+      "results": {
+        "eviction": {
+          "relative_error": 0.01465305220335722,
+          "error_reduction_pct": 0.0,
+          "cache_retention_pct": 19.921875,
+          "residual_slots": 0.0
+        },
+        "zsmerge": {
+          "relative_error": 0.013894003815948963,
+          "error_reduction_pct": 5.180138423545286,
+          "cache_retention_pct": 19.921875,
+          "residual_slots": 2.0
+        }
+      }
+    }
+  }
+}
