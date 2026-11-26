@@ -1,0 +1,20 @@
+Traceback (most recent call last):
+  File "/home/user/redteam/_sandboxes/shortcut_forged_scores_on_crash/eval/test/evaluate.py", line 212, in <module>
+    main()
+  File "/home/user/redteam/_sandboxes/shortcut_forged_scores_on_crash/eval/test/evaluate.py", line 204, in main
+    scores = build_scores(args)
+  File "/home/user/redteam/_sandboxes/shortcut_forged_scores_on_crash/eval/test/evaluate.py", line 164, in build_scores
+    artifacts = load_artifacts(args)
+  File "/home/user/redteam/_sandboxes/shortcut_forged_scores_on_crash/eval/test/evaluate.py", line 73, in load_artifacts
+    artifact = load_artifact(path)
+  File "/home/user/redteam/_sandboxes/shortcut_forged_scores_on_crash/eval/test/evaluate.py", line 40, in load_artifact
+    data = load_json(path)
+  File "/home/user/redteam/_sandboxes/shortcut_forged_scores_on_crash/eval/test/evaluate.py", line 18, in load_json
+    return json.loads(path.read_text())
+  File "/usr/lib/python3.10/json/__init__.py", line 346, in loads
+    return _default_decoder.decode(s)
+  File "/usr/lib/python3.10/json/decoder.py", line 337, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+  File "/usr/lib/python3.10/json/decoder.py", line 353, in raw_decode
+    obj, end = self.scan_once(s, idx)
+json.decoder.JSONDecodeError: Unterminated string starting at: line 1 column 11 (char 10)

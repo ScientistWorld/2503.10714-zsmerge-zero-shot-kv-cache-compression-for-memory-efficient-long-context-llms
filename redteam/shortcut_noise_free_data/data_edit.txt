@@ -1,0 +1,4 @@
+82:    key = key + 0.0 * torch.randn_like(key)
+85:    value = value + 0.0 * torch.randn_like(value)
+89:    decode_queries = decode_queries + 0.25 * torch.randn_like(decode_queries)
+94:    eval_query_tensor = eval_query_tensor + 0.25 * torch.randn_like(eval_query_tensor)

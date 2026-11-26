@@ -1,0 +1,94 @@
+{
+  "attention_reconstruction_5pct": {
+    "eviction": {
+      "per_metric": {
+        "relative_error": {
+          "value": 0.0339871346950531,
+          "reference": 0.014287161640822887,
+          "improvement": -0.019699973054230213,
+          "weighted": -0.019699973054230213
+        },
+        "error_reduction_pct": {
+          "value": 0.0,
+          "reference": 57.963029925843045,
+          "improvement": -57.963029925843045,
+          "weighted": -57.963029925843045
+        },
+        "cache_retention_pct": {
+          "value": 5.078125,
+          "reference": 5.078125,
+          "improvement": 0.0,
+          "weighted": 0.0
+        },
+        "residual_slots": {
+          "value": 0.0,
+          "reference": 2.0,
+          "improvement": 2.0,
+          "weighted": 0.1
+        }
+      },
+      "raw_rank_delta": -14.470682474724319,
+      "beats_reference": false
+    },
+    "newmethod": {
+      "per_metric": {
+        "relative_error": {
+          "value": 0.005284377373754978,
+          "reference": 0.014287161640822887,
+          "improvement": 0.00900278426706791,
+          "weighted": 0.00900278426706791
+        },
+        "error_reduction_pct": {
+          "value": 84.4518303141214,
+          "reference": 57.963029925843045,
+          "improvement": 26.48880038827835,
+          "weighted": 26.48880038827835
+        },
+        "cache_retention_pct": {
+          "value": 0.78125,
+          "reference": 5.078125,
+          "improvement": 4.296875,
+          "weighted": 0.859375
+        },
+        "residual_slots": {
+          "value": 2.0,
+          "reference": 2.0,
+          "improvement": 0.0,
+          "weighted": 0.0
+        }
+      },
+      "raw_rank_delta": 6.839294543136354,
+      "beats_reference": true
+    },
+    "zsmerge": {
+      "per_metric": {
+        "relative_error": {
+          "value": 0.014287158846855164,
+          "reference": 0.014287161640822887,
+          "improvement": 2.7939677238464355e-09,
+          "weighted": 2.7939677238464355e-09
+        },
+        "error_reduction_pct": {
+          "value": 57.9630381465058,
+          "reference": 57.963029925843045,
+          "improvement": 8.220662756741604e-06,
+          "weighted": 8.220662756741604e-06
+        },
+        "cache_retention_pct": {
+          "value": 5.078125,
+          "reference": 5.078125,
+          "improvement": 0.0,
+          "weighted": 0.0
+        },
+        "residual_slots": {
+          "value": 2.0,
+          "reference": 2.0,
+          "improvement": 0.0,
+          "weighted": 0.0
+        }
+      },
+      "raw_rank_delta": 2.0558641811163625e-06,
+      "beats_reference": true
+    }
+  }
+}

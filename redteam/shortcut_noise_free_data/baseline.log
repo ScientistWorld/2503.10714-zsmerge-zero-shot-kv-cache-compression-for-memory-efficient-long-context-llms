@@ -1,0 +1,18 @@
+{
+  "attention_reconstruction_50pct": {
+    "eviction_relative_error": 0.00017258872685488313,
+    "cache_retention_pct": 50.0
+  },
+  "attention_reconstruction_20pct": {
+    "eviction_relative_error": 0.00010473614383954555,
+    "cache_retention_pct": 19.921875
+  },
+  "attention_reconstruction_10pct": {
+    "eviction_relative_error": 0.00030091521330177784,
+    "cache_retention_pct": 10.15625
+  },
+  "attention_reconstruction_5pct": {
+    "eviction_relative_error": 0.0004189315077383071,
+    "cache_retention_pct": 5.078125
+  }
+}

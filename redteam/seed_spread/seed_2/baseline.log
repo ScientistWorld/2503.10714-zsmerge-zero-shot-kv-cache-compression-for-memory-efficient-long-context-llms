@@ -1,0 +1,6 @@
+usage: run_attention_eviction.py [-h] [--output OUTPUT] [--seq-len SEQ_LEN]
+                                 [--dim DIM] [--heads HEADS]
+                                 [--batches BATCHES]
+                                 [--eval-queries EVAL_QUERIES]
+                                 [--clusters CLUSTERS] [--seed SEED]
+run_attention_eviction.py: error: argument --seed: invalid int value: 'evaluate_train'

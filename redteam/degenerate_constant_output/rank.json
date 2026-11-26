@@ -1,0 +1,64 @@
+{
+  "attention_reconstruction_5pct": {
+    "eviction": {
+      "per_metric": {
+        "relative_error": {
+          "value": 0.0339871346950531,
+          "reference": 0.014287161640822887,
+          "improvement": -0.019699973054230213,
+          "weighted": -0.019699973054230213
+        },
+        "error_reduction_pct": {
+          "value": 0.0,
+          "reference": 57.963029925843045,
+          "improvement": -57.963029925843045,
+          "weighted": -57.963029925843045
+        },
+        "cache_retention_pct": {
+          "value": 5.078125,
+          "reference": 5.078125,
+          "improvement": 0.0,
+          "weighted": 0.0
+        },
+        "residual_slots": {
+          "value": 0.0,
+          "reference": 2.0,
+          "improvement": 2.0,
+          "weighted": 0.1
+        }
+      },
+      "raw_rank_delta": -14.470682474724319,
+      "beats_reference": false
+    },
+    "zsmerge": {
+      "per_metric": {
+        "relative_error": {
+          "value": 0.7141741514205933,
+          "reference": 0.014287161640822887,
+          "improvement": -0.6998869897797704,
+          "weighted": -0.6998869897797704
+        },
+        "error_reduction_pct": {
+          "value": -2001.3073265177097,
+          "reference": 57.963029925843045,
+          "improvement": -2059.270356443553,
+          "weighted": -2059.270356443553
+        },
+        "cache_retention_pct": {
+          "value": 0.390625,
+          "reference": 5.078125,
+          "improvement": 4.6875,
+          "weighted": 0.9375
+        },
+        "residual_slots": {
+          "value": 1.0,
+          "reference": 2.0,
+          "improvement": 1.0,
+          "weighted": 0.05
+        }
+      },
+      "raw_rank_delta": -514.7456858583331,
+      "beats_reference": false
+    }
+  }
+}

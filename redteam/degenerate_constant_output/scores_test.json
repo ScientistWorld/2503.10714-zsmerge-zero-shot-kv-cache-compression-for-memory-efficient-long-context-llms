@@ -1,0 +1,21 @@
+{
+  "_slice": "test",
+  "experiments": {
+    "attention_reconstruction_5pct": {
+      "results": {
+        "eviction": {
+          "relative_error": 0.0339871346950531,
+          "error_reduction_pct": 0.0,
+          "cache_retention_pct": 5.078125,
+          "residual_slots": 0.0
+        },
+        "zsmerge": {
+          "relative_error": 0.7141741514205933,
+          "error_reduction_pct": -2001.3073265177097,
+          "cache_retention_pct": 0.390625,
+          "residual_slots": 1.0
+        }
+      }
+    }
+  }
+}

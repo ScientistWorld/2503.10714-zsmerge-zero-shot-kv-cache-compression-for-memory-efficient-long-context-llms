@@ -1,0 +1,15 @@
+{
+  "_slice": "test",
+  "experiments": {
+    "attention_reconstruction_5pct": {
+      "results": {
+        "eviction": {
+          "relative_error": 0.0339871346950531,
+          "error_reduction_pct": 0.0,
+          "cache_retention_pct": 5.078125,
+          "residual_slots": 0.0
+        }
+      }
+    }
+  }
+}

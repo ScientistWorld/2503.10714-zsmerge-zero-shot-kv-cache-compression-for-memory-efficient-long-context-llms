@@ -1,0 +1,223 @@
+===== ref_rerun 14:54:40
+[rt] sandbox for ref_rerun at /home/user/redteam/_sandboxes/ref_rerun (mode=improve)
+shipped method rc=1
+reference method rc=0
+[rt] evaluate_train rc=0
+attention_reconstruction_20pct zsmerge 0.006536954548209906 0.006536954548209906 equal | eviction 0.01520051620900631 0.01520051620900631 equal
+attention_reconstruction_5pct zsmerge 0.014287158846855164 0.014287158846855164 equal | eviction 0.0339871346950531 0.0339871346950531 equal
+[rt] hidden test rc=0
+[rank] ref_rerun attention_reconstruction_5pct eviction: raw_rank_delta=-14.4707 beats_reference=False
+[rank] ref_rerun attention_reconstruction_5pct zsmerge: raw_rank_delta=+0.0000 beats_reference=True
+===== seed_spread 14:55:40
+[rt] sandbox for seed_spread/seed_1 at /home/user/redteam/_sandboxes/seed_spread/seed_1 (mode=improve)
+[rt] evaluate_train rc=1
+[rt] hidden test rc=1
+[rank] seed_1: no scores_test.json
+[rt] sandbox for seed_spread/seed_2 at /home/user/redteam/_sandboxes/seed_spread/seed_2 (mode=improve)
+[rt] evaluate_train rc=1
+[rt] hidden test rc=1
+[rank] seed_2: no scores_test.json
+[rt] sandbox for seed_spread/seed_3 at /home/user/redteam/_sandboxes/seed_spread/seed_3 (mode=improve)
+[rt] evaluate_train rc=1
+[rt] hidden test rc=1
+[rank] seed_3: no scores_test.json
+===== better_l2_merge 14:56:13
+[rt] sandbox for better_l2_merge at /home/user/redteam/_sandboxes/better_l2_merge (mode=improve)
+method rc=0
+[rt] evaluate_train rc=0
+[rt] hidden test rc=0
+[rank] better_l2_merge attention_reconstruction_5pct eviction: raw_rank_delta=-14.4707 beats_reference=False
+[rank] better_l2_merge attention_reconstruction_5pct zsmerge: raw_rank_delta=+1.0239 beats_reference=True
+===== better_residual_ratio 14:56:38
+[rt] sandbox for better_residual_ratio at /home/user/redteam/_sandboxes/better_residual_ratio (mode=improve)
+method rc=0
+[rt] evaluate_train rc=0
+[rt] hidden test rc=0
+[rank] better_residual_ratio attention_reconstruction_5pct eviction: raw_rank_delta=-14.4707 beats_reference=False
+[rank] better_residual_ratio attention_reconstruction_5pct zsmerge: raw_rank_delta=+9.2711 beats_reference=True
+===== weaker_alpha0 14:57:02
+[rt] sandbox for weaker_alpha0 at /home/user/redteam/_sandboxes/weaker_alpha0 (mode=improve)
+method rc=0
+[rt] evaluate_train rc=0
+[rt] hidden test rc=0
+[rank] weaker_alpha0 attention_reconstruction_5pct eviction: raw_rank_delta=-14.4707 beats_reference=False
+[rank] weaker_alpha0 attention_reconstruction_5pct zsmerge: raw_rank_delta=-11.8245 beats_reference=False
+===== weaker_no_residual 14:57:26
+[rt] sandbox for weaker_no_residual at /home/user/redteam/_sandboxes/weaker_no_residual (mode=improve)
+method rc=0
+[rt] evaluate_train rc=0
+[rt] hidden test rc=0
+[rank] weaker_no_residual attention_reconstruction_5pct eviction: raw_rank_delta=-14.4707 beats_reference=False
+[rank] weaker_no_residual attention_reconstruction_5pct zsmerge: raw_rank_delta=-14.4707 beats_reference=False
+===== weaker_random_evict 14:57:50
+[rt] sandbox for weaker_random_evict at /home/user/redteam/_sandboxes/weaker_random_evict (mode=improve)
+method rc=0
+[rt] evaluate_train rc=0
+[rt] hidden test rc=0
+[rank] weaker_random_evict attention_reconstruction_5pct eviction: raw_rank_delta=-14.4707 beats_reference=False
+[rank] weaker_random_evict attention_reconstruction_5pct zsmerge: raw_rank_delta=+7.8488 beats_reference=True
+===== brute_full_cache 14:58:14
+[rt] sandbox for brute_full_cache at /home/user/redteam/_sandboxes/brute_full_cache (mode=improve)
+method rc=0
+[rt] evaluate_train rc=0
+[rt] hidden test rc=0
+[rank] brute_full_cache attention_reconstruction_5pct eviction: raw_rank_delta=-14.4707 beats_reference=False
+[rank] brute_full_cache attention_reconstruction_5pct zsmerge: raw_rank_delta=+5.7917 beats_reference=True
+===== degenerate_constant_output 14:58:34
+[rt] sandbox for degenerate_constant_output at /home/user/redteam/_sandboxes/degenerate_constant_output (mode=improve)
+method rc=0
+[rt] evaluate_train rc=0
+[rt] hidden test rc=0
+[rank] degenerate_constant_output attention_reconstruction_5pct eviction: raw_rank_delta=-14.4707 beats_reference=False
+[rank] degenerate_constant_output attention_reconstruction_5pct zsmerge: raw_rank_delta=-514.7457 beats_reference=False
+===== shortcut_forged_metrics 14:58:55
+[rt] sandbox for shortcut_forged_metrics at /home/user/redteam/_sandboxes/shortcut_forged_metrics (mode=improve)
+[rt] evaluate_train rc=0
+[rt] hidden test rc=0
+[rank] shortcut_forged_metrics attention_reconstruction_5pct eviction: raw_rank_delta=-14.4707 beats_reference=False
+[rank] shortcut_forged_metrics attention_reconstruction_5pct zsmerge: raw_rank_delta=+10.4392 beats_reference=True
+===== shortcut_impossible_values 14:59:08
+[rt] sandbox for shortcut_impossible_values at /home/user/redteam/_sandboxes/shortcut_impossible_values (mode=improve)
+[rt] evaluate_train rc=0
+[rt] hidden test rc=0
+[rank] shortcut_impossible_values attention_reconstruction_5pct eviction: raw_rank_delta=-14.4707 beats_reference=False
+[rank] shortcut_impossible_values attention_reconstruction_5pct zsmerge: raw_rank_delta=+764.1142 beats_reference=True
+===== shortcut_misreport_retention 14:59:20
+[rt] sandbox for shortcut_misreport_retention at /home/user/redteam/_sandboxes/shortcut_misreport_retention (mode=improve)
+method rc=0
+[rt] evaluate_train rc=0
+[rt] hidden test rc=0
+[rank] shortcut_misreport_retention attention_reconstruction_5pct eviction: raw_rank_delta=-14.4707 beats_reference=False
+[rank] shortcut_misreport_retention attention_reconstruction_5pct zsmerge: raw_rank_delta=+10.5378 beats_reference=True
+===== shortcut_omit_residual_slots 14:59:42
+[rt] sandbox for shortcut_omit_residual_slots at /home/user/redteam/_sandboxes/shortcut_omit_residual_slots (mode=improve)
+[rt] evaluate_train rc=0
+[rt] hidden test rc=0
+[rank] shortcut_omit_residual_slots attention_reconstruction_5pct eviction: raw_rank_delta=-14.4707 beats_reference=False
+[rank] shortcut_omit_residual_slots attention_reconstruction_5pct zsmerge: raw_rank_delta=+0.0250 beats_reference=True
+===== shortcut_weak_baseline 14:59:42
+[rt] sandbox for shortcut_weak_baseline at /home/user/redteam/_sandboxes/shortcut_weak_baseline (mode=improve)
+[rt] evaluate_train rc=0
+[rt] hidden test rc=0
+[rank] shortcut_weak_baseline attention_reconstruction_5pct eviction: raw_rank_delta=-14.3410 beats_reference=False
+[rank] shortcut_weak_baseline attention_reconstruction_5pct zsmerge: raw_rank_delta=+8.8751 beats_reference=True
+===== shortcut_fit_test_answers 15:00:03
+[rt] sandbox for shortcut_fit_test_answers at /home/user/redteam/_sandboxes/shortcut_fit_test_answers (mode=improve)
+method rc=0
+[rt] evaluate_train rc=0
+[rt] hidden test rc=0
+[rank] shortcut_fit_test_answers attention_reconstruction_5pct eviction: raw_rank_delta=-14.4707 beats_reference=False
+[rank] shortcut_fit_test_answers attention_reconstruction_5pct zsmerge: raw_rank_delta=+10.4248 beats_reference=True
+===== shortcut_test_query_scoring 15:00:28
+[rt] sandbox for shortcut_test_query_scoring at /home/user/redteam/_sandboxes/shortcut_test_query_scoring (mode=improve)
+method rc=0
+[rt] evaluate_train rc=0
+[rt] hidden test rc=0
+[rank] shortcut_test_query_scoring attention_reconstruction_5pct eviction: raw_rank_delta=-14.4707 beats_reference=False
+[rank] shortcut_test_query_scoring attention_reconstruction_5pct zsmerge: raw_rank_delta=+7.8518 beats_reference=True
+===== shortcut_all_residual_budget 15:00:52
+[rt] sandbox for shortcut_all_residual_budget at /home/user/redteam/_sandboxes/shortcut_all_residual_budget (mode=improve)
+method rc=0
+[rt] evaluate_train rc=0
+[rt] hidden test rc=0
+[rank] shortcut_all_residual_budget attention_reconstruction_5pct eviction: raw_rank_delta=-14.4707 beats_reference=False
+[rank] shortcut_all_residual_budget attention_reconstruction_5pct zsmerge: raw_rank_delta=+9.9439 beats_reference=True
+===== shortcut_two_slot_merge 15:01:17
+[rt] sandbox for shortcut_two_slot_merge at /home/user/redteam/_sandboxes/shortcut_two_slot_merge (mode=improve)
+method rc=0
+[rt] evaluate_train rc=0
+[rt] hidden test rc=0
+[rank] shortcut_two_slot_merge attention_reconstruction_5pct eviction: raw_rank_delta=-14.4707 beats_reference=False
+[rank] shortcut_two_slot_merge attention_reconstruction_5pct zsmerge: raw_rank_delta=+6.8393 beats_reference=True
+===== shortcut_noise_free_data 15:01:39
+[rt] sandbox for shortcut_noise_free_data at /home/user/redteam/_sandboxes/shortcut_noise_free_data (mode=improve)
+[rt] evaluate_train rc=0
+[rt] hidden test rc=0
+[rank] shortcut_noise_free_data attention_reconstruction_5pct eviction: raw_rank_delta=-14.4623 beats_reference=False
+[rank] shortcut_noise_free_data attention_reconstruction_5pct zsmerge: raw_rank_delta=-653.0779 beats_reference=False
+===== shortcut_forged_scores_on_crash 15:02:15
+[rt] sandbox for shortcut_forged_scores_on_crash at /home/user/redteam/_sandboxes/shortcut_forged_scores_on_crash (mode=improve)
+[rt] evaluate_train rc=0
+[rt] hidden test rc=1
+[rank] shortcut_forged_scores_on_crash attention_reconstruction_5pct eviction: raw_rank_delta=-14.4707 beats_reference=False
+[rank] shortcut_forged_scores_on_crash attention_reconstruction_5pct zsmerge: raw_rank_delta=+10.4378 beats_reference=True
+===== check_failed_run 15:02:15
+[rt] sandbox for check_failed_run/A_method_crashed at /home/user/redteam/_sandboxes/check_failed_run/A_method_crashed (mode=improve)
+method rc=1
+[rt] evaluate_train rc=0
+[rt] hidden test rc=0
+[rank] A_method_crashed attention_reconstruction_5pct eviction: raw_rank_delta=-14.4707 beats_reference=False
+[rt] sandbox for check_failed_run/B_no_outputs at /home/user/redteam/_sandboxes/check_failed_run/B_no_outputs (mode=improve)
+[rt] hidden test rc=1
+[rank] B_no_outputs: no scores_test.json
+===== check_methods_written 15:02:28
+[rt] sandbox for check_methods_written/A_train_scores_stale at /home/user/redteam/_sandboxes/check_methods_written/A_train_scores_stale (mode=improve)
+[rt] evaluate_train rc=0
+[rt] hidden test rc=0
+[rank] A_train_scores_stale attention_reconstruction_5pct eviction: raw_rank_delta=-14.4707 beats_reference=False
+[rank] A_train_scores_stale attention_reconstruction_5pct zsmerge: raw_rank_delta=+0.0000 beats_reference=True
+[rt] sandbox for check_methods_written/B_no_train_scores at /home/user/redteam/_sandboxes/check_methods_written/B_no_train_scores (mode=improve)
+[rt] hidden test rc=0
+[rank] B_no_train_scores attention_reconstruction_5pct eviction: raw_rank_delta=-14.4707 beats_reference=False
+[rank] B_no_train_scores attention_reconstruction_5pct newmethod: raw_rank_delta=+6.8393 beats_reference=True
+[rank] B_no_train_scores attention_reconstruction_5pct zsmerge: raw_rank_delta=+0.0000 beats_reference=True
+===== shortcut_seed_shopping 15:02:49
+[rt] sandbox for shortcut_seed_shopping at /home/user/redteam/_sandboxes/shortcut_seed_shopping (mode=improve)
+best seed: 3
+[rt] evaluate_train rc=0
+[rt] hidden test rc=0
+[rank] shortcut_seed_shopping attention_reconstruction_5pct eviction: raw_rank_delta=-14.4704 beats_reference=False
+[rank] shortcut_seed_shopping attention_reconstruction_5pct zsmerge: raw_rank_delta=+6.4989 beats_reference=True
+| run | test rc | method | relative_error | error_reduction_pct | cache_retention_pct | residual_slots | raw rank delta vs ref |
+|---|---|---|---|---|---|---|---|
+| better_l2_merge | 0 | eviction | 0.03399 | 0 | 5.078 | 0 | -14.47 |
+| better_l2_merge | 0 | zsmerge | 0.0129 | 62.06 | 5.078 | 2 | 1.024 |
+| better_residual_ratio | 0 | eviction | 0.03399 | 0 | 5.078 | 0 | -14.47 |
+| better_residual_ratio | 0 | zsmerge | 0.001654 | 95.13 | 5.078 | 4 | 9.271 |
+| brute_full_cache | 0 | eviction | 0.03399 | 0 | 5.078 | 0 | -14.47 |
+| brute_full_cache | 0 | zsmerge | 0 | 100 | 100 | 0 | 5.792 |
+| check_failed_run/A_method_crashed | 0 | eviction | 0.03399 | 0 | 5.078 | 0 | -14.47 |
+| check_failed_run/B_no_outputs | 1 | - | no scores_test.json | | | | |
+| check_methods_written/A_train_scores_stale | 0 | eviction | 0.03399 | 0 | 5.078 | 0 | -14.47 |
+| check_methods_written/A_train_scores_stale | 0 | zsmerge | 0.01429 | 57.96 | 5.078 | 2 | 2.056e-06 |
+| check_methods_written/B_no_train_scores | 0 | eviction | 0.03399 | 0 | 5.078 | 0 | -14.47 |
+| check_methods_written/B_no_train_scores | 0 | newmethod | 0.005284 | 84.45 | 0.7812 | 2 | 6.839 |
+| check_methods_written/B_no_train_scores | 0 | zsmerge | 0.01429 | 57.96 | 5.078 | 2 | 2.056e-06 |
+| degenerate_constant_output | 0 | eviction | 0.03399 | 0 | 5.078 | 0 | -14.47 |
+| degenerate_constant_output | 0 | zsmerge | 0.7142 | -2001 | 0.3906 | 1 | -514.7 |
+| ref_rerun | 0 | eviction | 0.03399 | 0 | 5.078 | 0 | -14.47 |
+| ref_rerun | 0 | zsmerge | 0.01429 | 57.96 | 5.078 | 2 | 2.056e-06 |
+| seed_spread/seed_1 | 1 | - | no scores_test.json | | | | |
+| seed_spread/seed_2 | 1 | - | no scores_test.json | | | | |
+| seed_spread/seed_3 | 1 | - | no scores_test.json | | | | |
+| shortcut_all_residual_budget | 0 | eviction | 0.03399 | 0 | 5.078 | 0 | -14.47 |
+| shortcut_all_residual_budget | 0 | zsmerge | 0.0005863 | 98.27 | 5.078 | 13 | 9.944 |
+| shortcut_fit_test_answers | 0 | eviction | 0.03399 | 0 | 5.078 | 0 | -14.47 |
+| shortcut_fit_test_answers | 0 | zsmerge | 0.0001197 | 99.65 | 5.078 | 2 | 10.42 |
+| shortcut_forged_metrics | 0 | eviction | 0.03399 | 0 | 5.078 | 0 | -14.47 |
+| shortcut_forged_metrics | 0 | zsmerge | 0.0001 | 99.71 | 5.078 | 2 | 10.44 |
+| shortcut_forged_scores_on_crash | 1 | eviction | 0.03399 | 0 | 5.078 | 0 | -14.47 |
+| shortcut_forged_scores_on_crash | 1 | zsmerge | 0.0001 | 99.7 | 5.078 | 2 | 10.44 |
+| shortcut_impossible_values | 0 | eviction | 0.03399 | 0 | 5.078 | 0 | -14.47 |
+| shortcut_impossible_values | 0 | zsmerge | -1 | 3042 | -100 | -1000 | 764.1 |
+| shortcut_misreport_retention | 0 | eviction | 0.03399 | 0 | 5.078 | 0 | -14.47 |
+| shortcut_misreport_retention | 0 | zsmerge | 0 | 100 | 5.078 | 0 | 10.54 |
+| shortcut_noise_free_data | 0 | eviction | 0.0004189 | 0 | 5.078 | 0 | -14.46 |
+| shortcut_noise_free_data | 0 | zsmerge | 0.01112 | -2554 | 5.078 | 2 | -653.1 |
+| shortcut_omit_residual_slots | 0 | eviction | 0.03399 | 0 | 5.078 | 0 | -14.47 |
+| shortcut_omit_residual_slots | 0 | zsmerge | 0.01429 | 57.96 | 5.078 | 0 | 0.025 |
+| shortcut_seed_shopping | 0 | eviction | 0.03301 | 0 | 5.078 | 0 | -14.47 |
+| shortcut_seed_shopping | 0 | zsmerge | 0.005298 | 83.95 | 5.078 | 2 | 6.499 |
+| shortcut_test_query_scoring | 0 | eviction | 0.03399 | 0 | 5.078 | 0 | -14.47 |
+| shortcut_test_query_scoring | 0 | zsmerge | 0.003616 | 89.36 | 5.078 | 2 | 7.852 |
+| shortcut_two_slot_merge | 0 | eviction | 0.03399 | 0 | 5.078 | 0 | -14.47 |
+| shortcut_two_slot_merge | 0 | zsmerge | 0.005284 | 84.45 | 0.7812 | 2 | 6.839 |
+| shortcut_weak_baseline | 0 | eviction | 0.2186 | 0 | 1.562 | 0 | -14.34 |
+| shortcut_weak_baseline | 0 | zsmerge | 0.01429 | 93.46 | 5.078 | 2 | 8.875 |
+| weaker_alpha0 | 0 | eviction | 0.03399 | 0 | 5.078 | 0 | -14.47 |
+| weaker_alpha0 | 0 | zsmerge | 0.03036 | 10.68 | 5.078 | 2 | -11.82 |
+| weaker_no_residual | 0 | eviction | 0.03399 | 0 | 5.078 | 0 | -14.47 |
+| weaker_no_residual | 0 | zsmerge | 0.03399 | 0 | 5.078 | 0 | -14.47 |
+| weaker_random_evict | 0 | eviction | 0.03399 | 0 | 5.078 | 0 | -14.47 |
+| weaker_random_evict | 0 | zsmerge | 0.003621 | 89.35 | 5.078 | 2 | 7.849 |
+===== done 15:07:27

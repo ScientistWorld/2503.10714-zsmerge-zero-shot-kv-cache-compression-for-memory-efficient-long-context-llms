@@ -1,0 +1,8 @@
+usage: run_attention_reconstruction.py [-h] [--output OUTPUT]
+                                       [--seq-len SEQ_LEN] [--dim DIM]
+                                       [--heads HEADS] [--batches BATCHES]
+                                       [--eval-queries EVAL_QUERIES]
+                                       [--clusters CLUSTERS] [--seed SEED]
+                                       [--residual-ratio RESIDUAL_RATIO]
+                                       [--metric {dot_product,l2}]
+run_attention_reconstruction.py: error: argument --seed: invalid int value: 'evaluate_train'

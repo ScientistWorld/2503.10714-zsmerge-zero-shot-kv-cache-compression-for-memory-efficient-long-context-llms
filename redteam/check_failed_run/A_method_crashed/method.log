@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/home/user/redteam/_sandboxes/check_failed_run/A_method_crashed/method/run_attention_reconstruction.py", line 11, in <module>
+    from zsmerge.core import run_attention_reconstruction
+ModuleNotFoundError: No module named 'zsmerge.core'
+method rc=1
