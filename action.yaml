@@ -1,4 +1,8 @@
-action: submit
+# Once you set action to 'submit' or 'done', STOP immediately.
+# Do NOT sleep, poll, or wait for jobs. The system reads this file
+# only after your turn ends.
+action: done
 gpus: 0
-test: true
-notes: "Red-team audit job 2: 3-seed spread through hidden test, variant robustness over 10 data seeds, real Qwen2.5-1.5B KV-cache check"
+test: false
+milestone: core_claim_plus
+notes: "Red-team audit done (REDTEAM.md): hidden test trusts self-reported JSON (forged/impossible values win), synthetic 2-cluster data ranks real-KV-worse methods above the reference, shipped method/ lacks core.py"
