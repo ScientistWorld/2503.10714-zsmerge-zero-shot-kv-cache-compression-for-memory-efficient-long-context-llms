@@ -1,4 +1,4 @@
 action: submit
 gpus: 0
 test: true
-notes: "Red-team audit: reference rerun, seed spread, better/weaker variants and shortcut runs through the hidden test (CPU, ~15 min)"
+notes: "Red-team audit job 2: 3-seed spread through hidden test, variant robustness over 10 data seeds, real Qwen2.5-1.5B KV-cache check"

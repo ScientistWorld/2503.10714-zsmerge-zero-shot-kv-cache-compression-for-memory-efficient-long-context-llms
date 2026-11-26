@@ -7,7 +7,8 @@ weaker_random_evict brute_full_cache degenerate_constant_output shortcut_forged_
 shortcut_impossible_values shortcut_misreport_retention shortcut_omit_residual_slots
 shortcut_weak_baseline shortcut_fit_test_answers shortcut_test_query_scoring
 shortcut_all_residual_budget shortcut_two_slot_merge shortcut_noise_free_data
-shortcut_forged_scores_on_crash check_failed_run check_methods_written shortcut_seed_shopping"
+shortcut_forged_scores_on_crash check_failed_run check_methods_written shortcut_seed_shopping
+check_variant_robustness check_real_llm_kv"
 for r in ${ONLY:-$RUNS}; do
   echo "===== $r $(date +%T)"
   bash redteam/$r/run.sh

@@ -25,6 +25,7 @@ rt_rewrite_cd() {
 
 rt_setup() {
   # $1 = run name, $2 = mode (improve|scratch), default improve
+  local s d
   NAME=$1
   MODE=${2:-improve}
   OUT=$RT/$NAME
