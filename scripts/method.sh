@@ -1,26 +1,17 @@
 #!/bin/bash
-# Run the paper's proposed method.
-#
-# This script trains/runs the paper's method using code in method/.
-#
-# Usage:
-#   bash scripts/method.sh
-
+# The paper's method (ZSMerge, method/zsmerge/online_cache.py) is registered in
+# registry/zsmerge.json; the benchmark runs it. This script (re)creates the
+# registration and scores all registered methods on the visible slice.
 set -e
-
 cd /home/user
-
-python method/run_attention_reconstruction.py \
-  --seq-len 256 \
-  --dim 64 \
-  --heads 4 \
-  --batches 2 \
-  --eval-queries 32 \
-  --clusters 2 \
-  --metric dot_product \
-  --output outputs/zsmerge_attention.json \
-  "$@"
-
+mkdir -p registry
+[ -f registry/zsmerge.json ] || cat > registry/zsmerge.json <<'JSON'
+{
+  "entry": "method/zsmerge/online_cache.py",
+  "factory": "make_compressor",
+  "kwargs": {}
+}
+JSON
 if [ "${RUN_EVAL:-1}" = "1" ]; then
   bash scripts/evaluate.sh
 fi

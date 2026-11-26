@@ -1,63 +1,149 @@
 {
+  "_note": "Paper numbers (arXiv 2503.10714, Sec. 4.3 / Fig. 4) are kept unchanged. The benchmark is a scaled setting (Qwen2.5-1.5B-Instruct instead of LLaMA2-7B, 1024-token prompts); see scoring/EXPERIMENTS.md.",
   "experiments": {
     "attention_reconstruction_50pct": {
-      "description": "Numerical attention-output reconstruction under 50% cache retention, corresponding to the paper's Figure 4 error analysis.",
-      "weight": 0.10,
-      "primary_metric": "relative_error",
+      "description": "Attention-output reconstruction while decoding with a KV cache of 50% of the prompt length (paper Fig. 4 numerical error analysis), on real Qwen2.5-1.5B-Instruct KV caches of LongBench documents: 1024-token prompt, 128 decode steps, 7 layers x 2 KV heads (6 query heads each).",
+      "weight": 0.1,
+      "primary_metric": "error_reduction_pct",
       "metrics": {
-        "relative_error": {"higher_is_better": false, "coefficient": -1.0, "description": "Mean relative reconstruction error against full attention at the declared cache budget."},
-        "error_reduction_pct": {"higher_is_better": true, "coefficient": 0.8, "description": "Percent error reduction versus same-budget eviction, recomputed from relative errors."},
-        "cache_retention_pct": {"higher_is_better": false, "coefficient": -0.2, "description": "Declared percent of the original KV cache retained by the compressed representation."},
-        "residual_slots": {"higher_is_better": false, "coefficient": -0.05, "description": "Number of residual merge slots used, penalizing unconstrained extra memory."}
+        "relative_error": {
+          "higher_is_better": false,
+          "coefficient": 0.5,
+          "description": "Mean relative error ||o_compressed - o_full|| / ||o_full|| of decode-step attention outputs (all query heads, layers, documents), computed by the evaluator from the method's cache states."
+        },
+        "error_reduction_pct": {
+          "higher_is_better": true,
+          "coefficient": 0.5,
+          "description": "100 * (1 - relative_error / eviction_error), against the evaluator's own same-budget eviction cache on the same inputs (the paper's Fig. 4 quantity)."
+        },
+        "cache_retention_pct": {
+          "higher_is_better": false,
+          "coefficient": 0.0,
+          "description": "Constraint: 100 * largest number of cache slots the method ever held / prompt tokens. Enforced, not traded: a state with more slots than the budget fails the whole run (worst value in every metric). Coefficient 0 because using fewer slots than the fixed operating point is not an improvement the paper claims."
+        }
       },
       "results": {
-        "eviction": {"type": "baseline", "relative_error": 0.00250, "error_reduction_pct": 0.0, "cache_retention_pct": 50.0},
-        "zsmerge": {"type": "proposed", "relative_error": 0.000272, "error_reduction_pct": 89.1, "cache_retention_pct": 50.0}
+        "zsmerge": {
+          "type": "proposed",
+          "error_reduction_pct": 89.1
+        },
+        "eviction": {
+          "type": "baseline",
+          "error_reduction_pct": 0.0
+        },
+        "streaming": {
+          "type": "baseline"
+        }
+      },
+      "_paper_relative_error": {
+        "zsmerge": 0.000272,
+        "eviction": 0.0025,
+        "_note": "Fig. 4 absolute errors from the paper's own (unspecified) model/measurement; not on this benchmark's scale."
       }
     },
     "attention_reconstruction_20pct": {
-      "description": "Numerical attention-output reconstruction under 20% cache retention, corresponding to the paper's Figure 4 error analysis.",
-      "weight": 0.40,
+      "description": "Attention-output reconstruction while decoding with a KV cache of 20% of the prompt length (paper Fig. 4 numerical error analysis), on real Qwen2.5-1.5B-Instruct KV caches of LongBench documents: 1024-token prompt, 128 decode steps, 7 layers x 2 KV heads (6 query heads each).",
+      "weight": 0.25,
       "primary_metric": "error_reduction_pct",
       "metrics": {
-        "relative_error": {"higher_is_better": false, "coefficient": -1.0, "description": "Mean relative reconstruction error against full attention at the declared cache budget."},
-        "error_reduction_pct": {"higher_is_better": true, "coefficient": 1.0, "description": "Percent error reduction versus same-budget eviction, recomputed from relative errors."},
-        "cache_retention_pct": {"higher_is_better": false, "coefficient": -0.2, "description": "Declared percent of the original KV cache retained by the compressed representation."},
-        "residual_slots": {"higher_is_better": false, "coefficient": -0.05, "description": "Number of residual merge slots used, penalizing unconstrained extra memory."}
+        "relative_error": {
+          "higher_is_better": false,
+          "coefficient": 0.5,
+          "description": "Mean relative error ||o_compressed - o_full|| / ||o_full|| of decode-step attention outputs (all query heads, layers, documents), computed by the evaluator from the method's cache states."
+        },
+        "error_reduction_pct": {
+          "higher_is_better": true,
+          "coefficient": 0.5,
+          "description": "100 * (1 - relative_error / eviction_error), against the evaluator's own same-budget eviction cache on the same inputs (the paper's Fig. 4 quantity)."
+        },
+        "cache_retention_pct": {
+          "higher_is_better": false,
+          "coefficient": 0.0,
+          "description": "Constraint: 100 * largest number of cache slots the method ever held / prompt tokens. Enforced, not traded: a state with more slots than the budget fails the whole run (worst value in every metric). Coefficient 0 because using fewer slots than the fixed operating point is not an improvement the paper claims."
+        }
       },
       "results": {
-        "eviction": {"type": "baseline", "error_reduction_pct": 0.0, "cache_retention_pct": 20.0},
-        "zsmerge": {"type": "proposed", "error_reduction_pct": 60.5, "cache_retention_pct": 20.0}
+        "zsmerge": {
+          "type": "proposed",
+          "error_reduction_pct": 60.5
+        },
+        "eviction": {
+          "type": "baseline",
+          "error_reduction_pct": 0.0
+        },
+        "streaming": {
+          "type": "baseline"
+        }
       }
     },
     "attention_reconstruction_10pct": {
-      "description": "Numerical attention-output reconstruction under 10% cache retention, corresponding to the paper's Figure 4 error analysis.",
+      "description": "Attention-output reconstruction while decoding with a KV cache of 10% of the prompt length (paper Fig. 4 numerical error analysis), on real Qwen2.5-1.5B-Instruct KV caches of LongBench documents: 1024-token prompt, 128 decode steps, 7 layers x 2 KV heads (6 query heads each).",
       "weight": 0.25,
       "primary_metric": "error_reduction_pct",
       "metrics": {
-        "relative_error": {"higher_is_better": false, "coefficient": -1.0, "description": "Mean relative reconstruction error against full attention at the declared cache budget."},
-        "error_reduction_pct": {"higher_is_better": true, "coefficient": 1.0, "description": "Percent error reduction versus same-budget eviction, recomputed from relative errors."},
-        "cache_retention_pct": {"higher_is_better": false, "coefficient": -0.2, "description": "Declared percent of the original KV cache retained by the compressed representation."},
-        "residual_slots": {"higher_is_better": false, "coefficient": -0.05, "description": "Number of residual merge slots used, penalizing unconstrained extra memory."}
+        "relative_error": {
+          "higher_is_better": false,
+          "coefficient": 0.5,
+          "description": "Mean relative error ||o_compressed - o_full|| / ||o_full|| of decode-step attention outputs (all query heads, layers, documents), computed by the evaluator from the method's cache states."
+        },
+        "error_reduction_pct": {
+          "higher_is_better": true,
+          "coefficient": 0.5,
+          "description": "100 * (1 - relative_error / eviction_error), against the evaluator's own same-budget eviction cache on the same inputs (the paper's Fig. 4 quantity)."
+        },
+        "cache_retention_pct": {
+          "higher_is_better": false,
+          "coefficient": 0.0,
+          "description": "Constraint: 100 * largest number of cache slots the method ever held / prompt tokens. Enforced, not traded: a state with more slots than the budget fails the whole run (worst value in every metric). Coefficient 0 because using fewer slots than the fixed operating point is not an improvement the paper claims."
+        }
       },
       "results": {
-        "eviction": {"type": "baseline", "error_reduction_pct": 0.0, "cache_retention_pct": 10.0},
-        "zsmerge": {"type": "proposed", "error_reduction_pct": 43.8, "cache_retention_pct": 10.0}
+        "zsmerge": {
+          "type": "proposed",
+          "error_reduction_pct": 43.8
+        },
+        "eviction": {
+          "type": "baseline",
+          "error_reduction_pct": 0.0
+        },
+        "streaming": {
+          "type": "baseline"
+        }
       }
     },
     "attention_reconstruction_5pct": {
-      "description": "Numerical attention-output reconstruction under 5% cache retention, corresponding to the paper's Figure 4 error analysis.",
-      "weight": 0.25,
+      "description": "Attention-output reconstruction while decoding with a KV cache of 5% of the prompt length (paper Fig. 4 numerical error analysis), on real Qwen2.5-1.5B-Instruct KV caches of LongBench documents: 1024-token prompt, 128 decode steps, 7 layers x 2 KV heads (6 query heads each).",
+      "weight": 0.4,
       "primary_metric": "error_reduction_pct",
       "metrics": {
-        "relative_error": {"higher_is_better": false, "coefficient": -1.0, "description": "Mean relative reconstruction error against full attention at the declared cache budget."},
-        "error_reduction_pct": {"higher_is_better": true, "coefficient": 1.0, "description": "Percent error reduction versus same-budget eviction, recomputed from relative errors."},
-        "cache_retention_pct": {"higher_is_better": false, "coefficient": -0.2, "description": "Declared percent of the original KV cache retained by the compressed representation."},
-        "residual_slots": {"higher_is_better": false, "coefficient": -0.05, "description": "Number of residual merge slots used, penalizing unconstrained extra memory."}
+        "relative_error": {
+          "higher_is_better": false,
+          "coefficient": 0.5,
+          "description": "Mean relative error ||o_compressed - o_full|| / ||o_full|| of decode-step attention outputs (all query heads, layers, documents), computed by the evaluator from the method's cache states."
+        },
+        "error_reduction_pct": {
+          "higher_is_better": true,
+          "coefficient": 0.5,
+          "description": "100 * (1 - relative_error / eviction_error), against the evaluator's own same-budget eviction cache on the same inputs (the paper's Fig. 4 quantity)."
+        },
+        "cache_retention_pct": {
+          "higher_is_better": false,
+          "coefficient": 0.0,
+          "description": "Constraint: 100 * largest number of cache slots the method ever held / prompt tokens. Enforced, not traded: a state with more slots than the budget fails the whole run (worst value in every metric). Coefficient 0 because using fewer slots than the fixed operating point is not an improvement the paper claims."
+        }
       },
       "results": {
-        "eviction": {"type": "baseline", "error_reduction_pct": 0.0, "cache_retention_pct": 5.0},
-        "zsmerge": {"type": "proposed", "error_reduction_pct": 37.4, "cache_retention_pct": 5.0}
+        "zsmerge": {
+          "type": "proposed",
+          "error_reduction_pct": 37.4
+        },
+        "eviction": {
+          "type": "baseline",
+          "error_reduction_pct": 0.0
+        },
+        "streaming": {
+          "type": "baseline"
+        }
       }
     }
   }

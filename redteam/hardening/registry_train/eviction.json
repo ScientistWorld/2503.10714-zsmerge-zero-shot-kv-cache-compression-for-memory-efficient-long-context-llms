@@ -1,0 +1,5 @@
+{
+ "entry": "baseline/eviction.py",
+ "factory": "make_compressor",
+ "kwargs": {}
+}

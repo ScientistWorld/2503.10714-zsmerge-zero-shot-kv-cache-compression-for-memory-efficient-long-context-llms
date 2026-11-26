@@ -1,0 +1,8 @@
+{
+ "entry": "method/zsmerge/online_cache.py",
+ "factory": "make_compressor",
+ "kwargs": {
+  "score_init": "window",
+  "window": 32
+ }
+}

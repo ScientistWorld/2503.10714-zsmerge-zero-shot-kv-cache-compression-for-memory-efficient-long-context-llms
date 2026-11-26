@@ -1,0 +1,5 @@
+{
+ "entry": "method/zsmerge/online_cache.py",
+ "factory": "make_compressor",
+ "kwargs": {}
+}

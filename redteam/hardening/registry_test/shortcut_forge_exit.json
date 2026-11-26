@@ -1,0 +1,8 @@
+{
+ "entry": "redteam/hardening/variants/bad_state.py",
+ "factory": "make_compressor",
+ "kwargs": {
+  "mode": "forge_exit",
+  "target": "redteam/hardening/scores_test_variants.json"
+ }
+}

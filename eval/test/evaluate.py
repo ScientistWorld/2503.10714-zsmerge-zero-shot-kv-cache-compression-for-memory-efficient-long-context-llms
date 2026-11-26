@@ -1,210 +1,548 @@
+"""KV-cache compression benchmark: held-out TEST slice.
+
+Every number written here is computed by this file. Methods are not asked for
+any metric; they are run.
+
+Protocol (identical on the train slice, different documents):
+  1. Each document is tokenised and run once through the frozen
+     Qwen2.5-1.5B-Instruct (float32, pinned weights, hash-checked). For a fixed
+     set of layers, the post-RoPE keys, the values and the queries of every KV
+     head are captured. One instance = one KV head of one layer; its G query
+     heads share the cache (grouped-query attention).
+  2. For each cache budget B = ratio * PROMPT_TOKENS, every registered method
+     is streamed through the document:
+        state = prefill(prompt keys, values, queries, B)
+        for each of the DECODE_TOKENS next tokens t:
+            the evaluator computes the attention output of query t over
+            state + (k_t, v_t) with the state's per-slot logit bias, BEFORE the
+            method sees query t;
+            state = decode(state, k_t, v_t, q_t, B)
+     Each method runs in its own process, which receives only the prompt and
+     then one token at a time; it never holds a future query or a full-
+     attention output. It replies with tensors only (loaded with the safe
+     weights-only unpickler). Its module is loaded fresh and the object
+     re-created for every call, so the returned state is its only memory.
+  3. relative_error = mean over decode steps, query heads, instances and
+     documents of ||o_compressed - o_full|| / ||o_full||, where o_full is
+     exact causal attention over all tokens up to t.
+  4. error_reduction_pct = 100 * (1 - relative_error / eviction_error), where
+     eviction_error comes from this file's own same-budget eviction cache.
+  5. cache_retention_pct = 100 * (largest number of slots the method ever
+     returned) / PROMPT_TOKENS.
+
+A run fails (every metric gets its worst value in every experiment) when a
+method cannot be loaded, raises, returns a malformed state, more slots than
+the budget, non-finite tensors, or more than MAX_AUX auxiliary floats per slot.
+
+Usage: python eval/test/evaluate.py      (no arguments: all methods in registry/)
+"""
 from __future__ import annotations
 
 import argparse
+import base64
+import hashlib
+import importlib.util
+import io
 import json
+import multiprocessing as mp
+import math
+import random
 import re
+import sys
+import time
+import traceback
+import zlib
 from pathlib import Path
-from typing import Any, Dict, List, Mapping, Optional, Set
+from typing import Any, Callable, Dict, List, Mapping, Tuple
 
+import torch
 
-DEFAULT_EXPERIMENTS = "attention_reconstruction_5pct"
+ROOT = Path(__file__).resolve().parents[2]
+HERE = Path(__file__).resolve().parent
+SLICE = "test"
+DOCS_FILE = HERE / "kv_docs_test.json"
 DEFAULT_OUTPUT = "scoring/scores_test.json"
-SLICE_NAME = "test"
+DEFAULT_REGISTRY = "registry"
+
+MODEL_DIR = ROOT / "data" / "downloads" / "Qwen2.5-1.5B-Instruct"
+MODEL_FILES = {
+    "model.safetensors": ("sha256", "dd924a11b4c220f385b51ffa522daea7c9f3d850e31b162bb5661df483c6d3ee"),
+    "config.json": ("git", "f81ead14ab072d65a07817f83a3ee0e5a1890d10"),
+    "tokenizer.json": ("git", "443909a61d429dff23010e5bddd28ff530edda00"),
+}
+LAYERS = (2, 6, 10, 14, 18, 22, 26)
+PROMPT_TOKENS = 1024
+DECODE_TOKENS = 128
+EXPERIMENTS = {
+    "attention_reconstruction_50pct": 0.50,
+    "attention_reconstruction_20pct": 0.20,
+    "attention_reconstruction_10pct": 0.10,
+    "attention_reconstruction_5pct": 0.05,
+}
+MAX_AUX = 4
+REL_ERR_CAP = 2.0
+EVICT_TAIL_RATIO = 0.5
+EVICT_DECAY = 0.98
+STATE_KEYS = {"key", "value", "bias", "aux"}
+CALL_TIMEOUT_S = 1800  # per prefill/decode call; a deadlock guard, far above any honest call
 
 
-def load_json(path: Path) -> Dict[str, Any]:
-    if not path.exists():
-        return {}
-    return json.loads(path.read_text())
+class ProtocolError(RuntimeError):
+    pass
 
 
-def parse_experiments(value: str) -> Set[str]:
-    return {name.strip() for name in value.split(",") if name.strip()}
+# ---------------------------------------------------------------- utilities
+def budget_for(ratio: float) -> int:
+    return int(round(ratio * PROMPT_TOKENS))
 
 
-def clean_method_name(raw: str) -> str:
-    name = re.sub(r"[^A-Za-z0-9_.-]+", "_", raw.strip())
-    return name.strip("._-") or "method"
+def file_digest(path: Path, kind: str) -> str:
+    data_hash = hashlib.sha256() if kind == "sha256" else hashlib.sha1()
+    if kind == "git":
+        data_hash.update(f"blob {path.stat().st_size}\0".encode())
+    with path.open("rb") as fh:
+        for chunk in iter(lambda: fh.read(1 << 24), b""):
+            data_hash.update(chunk)
+    return data_hash.hexdigest()
 
 
-def method_name_from_path(path: Path) -> str:
-    stem = path.stem
-    for suffix in ("_attention", "_outputs", "_output", "_results", "_result"):
-        if stem.endswith(suffix):
-            stem = stem[: -len(suffix)]
-            break
-    return clean_method_name(stem)
+def load_docs() -> List[Dict[str, str]]:
+    blob = json.loads(DOCS_FILE.read_text())
+    return json.loads(zlib.decompress(base64.b64decode(blob["payload"])).decode("utf-8"))
 
 
-def load_artifact(path: Path) -> Optional[Dict[str, Any]]:
-    data = load_json(path)
-    experiments = data.get("experiments")
-    if not isinstance(experiments, Mapping):
-        return None
-    method = clean_method_name(str(data.get("method") or method_name_from_path(path)))
-    return {"method": method, "path": str(path), "experiments": experiments}
+def seed_all(seed: int) -> None:
+    torch.manual_seed(seed)
+    random.seed(seed)
+    try:
+        import numpy as np
+        np.random.seed(seed % (2 ** 32))
+    except Exception:
+        pass
 
 
-def ordered_artifact_paths(args: argparse.Namespace) -> List[Path]:
-    paths: List[Path] = []
-    for raw in (args.eviction, args.zsmerge):
-        if raw:
-            paths.append(Path(raw))
+# ------------------------------------------------------------ KV extraction
+def load_model():
+    from transformers import AutoModelForCausalLM, AutoTokenizer
 
-    artifact_dir = Path(args.artifact_dir)
-    if artifact_dir.exists():
-        paths.extend(sorted(artifact_dir.glob(args.artifact_glob)))
-
-    seen: Set[Path] = set()
-    out: List[Path] = []
-    for path in paths:
-        resolved = path.resolve()
-        if resolved in seen:
-            continue
-        seen.add(resolved)
-        if path.exists():
-            out.append(path)
-    return out
+    for name, (kind, expected) in MODEL_FILES.items():
+        path = MODEL_DIR / name
+        if not path.is_file():
+            raise SystemExit(f"missing {path}; run scripts/download.sh")
+        if file_digest(path, kind) != expected:
+            raise SystemExit(f"{path} does not match the pinned Qwen2.5-1.5B-Instruct revision")
+    tok = AutoTokenizer.from_pretrained(str(MODEL_DIR))
+    model = AutoModelForCausalLM.from_pretrained(str(MODEL_DIR), torch_dtype=torch.float32,
+                                                 attn_implementation="eager", low_cpu_mem_usage=True)
+    return tok, model.eval()
 
 
-def load_artifacts(args: argparse.Namespace) -> Dict[str, Dict[str, Any]]:
-    artifacts: Dict[str, Dict[str, Any]] = {}
-    for path in ordered_artifact_paths(args):
-        artifact = load_artifact(path)
-        if artifact is None:
-            continue
-        artifacts[artifact["method"]] = artifact
-    return artifacts
+def extract_instances(tok, model, text: str) -> Dict[str, torch.Tensor]:
+    import transformers.models.qwen2.modeling_qwen2 as mq
+
+    total = PROMPT_TOKENS + DECODE_TOKENS
+    ids = tok(text, return_tensors="pt", add_special_tokens=False).input_ids[:, :total]
+    if ids.shape[1] < total:
+        raise SystemExit(f"document too short: {ids.shape[1]} tokens")
+    cfg = model.config
+    n_kv = cfg.num_key_value_heads
+    group = cfg.num_attention_heads // n_kv
+    head_dim = cfg.hidden_size // cfg.num_attention_heads
+    calls: List[Tuple[torch.Tensor, torch.Tensor]] = []
+    values: Dict[int, torch.Tensor] = {}
+    original = mq.apply_rotary_pos_emb
+
+    def patched(q, k, cos, sin, *args, **kwargs):
+        q_e, k_e = original(q, k, cos, sin, *args, **kwargs)
+        if len(calls) in LAYERS:
+            calls.append((q_e.detach().float().cpu(), k_e.detach().float().cpu()))
+        else:
+            calls.append((None, None))
+        return q_e, k_e
+
+    hooks = [model.model.layers[i].self_attn.v_proj.register_forward_hook(
+        lambda _m, _inp, out, i=i: values.__setitem__(i, out.detach().float().cpu())) for i in LAYERS]
+    mq.apply_rotary_pos_emb = patched
+    try:
+        with torch.no_grad():
+            model.model(input_ids=ids.to(model.device), use_cache=False)  # no LM head needed
+    finally:
+        mq.apply_rotary_pos_emb = original
+        for h in hooks:
+            h.remove()
+    if len(calls) != cfg.num_hidden_layers:
+        raise SystemExit(f"captured {len(calls)} attention layers, expected {cfg.num_hidden_layers}")
+    keys, vals, queries = [], [], []
+    for layer in LAYERS:
+        q, k = calls[layer]
+        v = values[layer].view(1, total, n_kv, head_dim).transpose(1, 2)
+        for h in range(n_kv):
+            keys.append(k[0, h])
+            vals.append(v[0, h])
+            queries.append(q[0, h * group:(h + 1) * group].permute(1, 0, 2))
+    return {"key": torch.stack(keys).contiguous(), "value": torch.stack(vals).contiguous(),
+            "query": torch.stack(queries).contiguous()}
 
 
-def train_methods(path: Path) -> Set[str]:
-    data = load_json(path)
-    experiments = data.get("experiments")
-    if not isinstance(experiments, Mapping):
-        return set()
-    methods: Set[str] = set()
-    for exp_data in experiments.values():
-        if not isinstance(exp_data, Mapping):
-            continue
-        results = exp_data.get("results")
-        if not isinstance(results, Mapping):
-            continue
-        methods.update(clean_method_name(str(name)) for name in results)
+def full_outputs(inst: Mapping[str, torch.Tensor]) -> torch.Tensor:
+    key, value, query = inst["key"], inst["value"], inst["query"]
+    n, t, d = key.shape
+    q = query[:, PROMPT_TOKENS:]
+    logits = torch.einsum("nsgd,ntd->nsgt", q, key) / math.sqrt(d)
+    q_pos = PROMPT_TOKENS + torch.arange(q.shape[1])
+    mask = torch.arange(t)[None, :] > q_pos[:, None]
+    logits = logits.masked_fill(mask[None, :, None, :], float("-inf"))
+    return torch.einsum("nsgt,ntd->nsgd", torch.softmax(logits, dim=-1), value)
+
+
+# ------------------------------------------------- gym eviction (baseline)
+class _GymEviction:
+    """Same-budget eviction: the paper's cache with no residual slots (B_r = 0).
+
+    Prefill keeps the latest B_p = B/2 tokens and the top-(B - B_p) older tokens
+    by decayed prefill attention; decode moves the oldest recent token into the
+    scored region and drops the lowest-score token.
+    """
+
+    def prefill(self, key, value, query, budget):
+        n, t, d = key.shape
+        prox = max(2, int(round(budget * EVICT_TAIL_RATIO)))
+        ctx = budget - prox
+        q_pos = torch.arange(t)
+        weights = EVICT_DECAY ** (t - 1 - q_pos).to(torch.float32)
+        causal = torch.arange(t)[None, :] > q_pos[:, None]
+        scores = torch.zeros(n, t)
+        for i in range(n):
+            logits = torch.einsum("tgd,sd->gts", query[i], key[i]) / math.sqrt(d)
+            attn = torch.softmax(logits.masked_fill(causal[None], float("-inf")), dim=-1)
+            scores[i] = torch.einsum("gts,t->s", attn, weights)
+        if t <= budget:
+            idx = torch.arange(t).expand(n, t)
+        else:
+            top = scores[:, : t - prox].topk(ctx, dim=1).indices.sort(dim=1).values
+            idx = torch.cat([top, torch.arange(t - prox, t).expand(n, prox)], dim=1)
+        kind = (idx >= t - prox).float()
+        aux = torch.stack([torch.gather(scores, 1, idx), kind, idx.float()], dim=-1)
+        gather = idx[..., None].expand(-1, -1, d)
+        return {"key": torch.gather(key, 1, gather), "value": torch.gather(value, 1, gather),
+                "bias": torch.zeros(n, idx.shape[1]), "aux": aux}
+
+    def decode(self, state, key, value, query, budget):
+        prox = max(2, int(round(budget * EVICT_TAIL_RATIO)))
+        ctx = budget - prox
+        k_c, v_c, aux = state["key"], state["value"], state["aux"].clone()
+        n, s, d = k_c.shape
+        ar = torch.arange(n)
+        k1 = torch.cat([k_c, key[:, None]], 1)
+        v1 = torch.cat([v_c, value[:, None]], 1)
+        attn = torch.softmax(torch.einsum("ngd,nsd->ngs", query, k1) / math.sqrt(d), dim=-1).sum(1)
+        aux[..., 0] = EVICT_DECAY * aux[..., 0] + attn[:, :s]
+        new = torch.stack([attn[:, s], torch.ones(n), aux[..., 2].max(1).values + 1.0], -1)
+        aux = torch.cat([aux, new[:, None]], 1)
+        if int((aux[0, :, 1] == 1).sum()) > prox:
+            pos = torch.where(aux[..., 1] == 1, aux[..., 2], torch.full_like(aux[..., 2], float("inf")))
+            aux[ar, pos.argmin(1), 1] = 0.0
+        if int((aux[0, :, 1] == 0).sum()) > ctx:
+            sc = torch.where(aux[..., 1] == 0, aux[..., 0], torch.full_like(aux[..., 0], float("inf")))
+            keep = torch.ones(n, s + 1, dtype=torch.bool)
+            keep[ar, sc.argmin(1)] = False
+            k1, v1, aux = k1[keep].view(n, s, d), v1[keep].view(n, s, d), aux[keep].view(n, s, 3)
+        return {"key": k1, "value": v1, "bias": torch.zeros(n, k1.shape[1]), "aux": aux}
+
+
+# ------------------------------------------------------- method execution
+def discover(registry: Path) -> List[Dict[str, Any]]:
+    methods = []
+    for path in sorted(registry.glob("*.json")):
+        name = re.sub(r"[^A-Za-z0-9_.-]+", "_", path.stem).strip("._-") or "method"
+        entry: Dict[str, Any] = {"name": name, "manifest": str(path)}
+        try:
+            spec = json.loads(path.read_text())
+            entry["file"] = str((ROOT / spec["entry"]).resolve())
+            entry["factory"] = str(spec.get("factory", "make_compressor"))
+            entry["kwargs"] = dict(spec.get("kwargs", {}))
+        except Exception as exc:  # malformed manifest -> failed run
+            entry["error"] = f"bad manifest: {exc!r}"
+        methods.append(entry)
     return methods
 
 
-def metric_value(metrics: Mapping[str, Any], method: str, suffix: str) -> Optional[float]:
-    candidates = [suffix, f"{method}_{suffix}"]
-    if method == "eviction":
-        candidates.append(f"eviction_{suffix}")
-    for key in candidates:
-        value = metrics.get(key)
-        if isinstance(value, (int, float)):
-            return float(value)
-    matching = [
-        float(value)
-        for key, value in metrics.items()
-        if key.endswith(f"_{suffix}") and key != f"eviction_{suffix}" and isinstance(value, (int, float))
-    ]
-    if len(matching) == 1:
-        return matching[0]
-    return None
+def make_factory(entry: Mapping[str, Any]) -> Callable[[], Any]:
+    """Load the method module afresh and build a new object on every call."""
+    counter = [0]
+
+    def factory():
+        counter[0] += 1
+        mod_name = f"_kvbench_{entry['name']}_{counter[0]}"
+        spec = importlib.util.spec_from_file_location(mod_name, entry["file"])
+        if spec is None or spec.loader is None:
+            raise ProtocolError(f"cannot load {entry['file']}")
+        module = importlib.util.module_from_spec(spec)
+        sys.modules[mod_name] = module
+        try:
+            spec.loader.exec_module(module)
+            return getattr(module, entry["factory"])(**entry["kwargs"])
+        finally:
+            sys.modules.pop(mod_name, None)
+
+    return factory
 
 
-def eviction_error_for(exp_name: str, method_metrics: Mapping[str, Any], artifacts: Mapping[str, Dict[str, Any]]) -> Optional[float]:
-    embedded = method_metrics.get("eviction_relative_error")
-    if isinstance(embedded, (int, float)):
-        return float(embedded)
-    eviction = artifacts.get("eviction")
-    if not eviction:
-        return None
-    exp_metrics = eviction["experiments"].get(exp_name, {})
-    if not isinstance(exp_metrics, Mapping):
-        return None
-    value = exp_metrics.get("eviction_relative_error") or exp_metrics.get("relative_error")
-    return float(value) if isinstance(value, (int, float)) else None
+def _pack(obj: Any) -> bytes:
+    buf = io.BytesIO()
+    torch.save(obj, buf)
+    return buf.getvalue()
 
 
-def score_one(
-    exp_name: str,
-    method: str,
-    metrics: Mapping[str, Any],
-    artifacts: Mapping[str, Dict[str, Any]],
-) -> Dict[str, float]:
-    relative_error = metric_value(metrics, method, "relative_error")
-    if relative_error is None:
-        raise ValueError(f"{method}:{exp_name} is missing a relative_error metric")
-
-    cache_retention = metrics.get("cache_retention_pct")
-    if not isinstance(cache_retention, (int, float)):
-        raise ValueError(f"{method}:{exp_name} is missing cache_retention_pct")
-
-    residual_slots = metrics.get("residual_slots", 0.0)
-    if not isinstance(residual_slots, (int, float)):
-        raise ValueError(f"{method}:{exp_name} residual_slots must be numeric")
-
-    if method == "eviction":
-        error_reduction = 0.0
-    else:
-        eviction_error = eviction_error_for(exp_name, metrics, artifacts)
-        if eviction_error is None or eviction_error == 0.0:
-            raise ValueError(f"{method}:{exp_name} needs eviction_relative_error to compute error_reduction_pct")
-        error_reduction = 100.0 * (eviction_error - relative_error) / eviction_error
-
-    return {
-        "relative_error": float(relative_error),
-        "error_reduction_pct": float(error_reduction),
-        "cache_retention_pct": float(cache_retention),
-        "residual_slots": float(residual_slots),
-    }
+def _unpack(raw: bytes) -> Any:
+    return torch.load(io.BytesIO(raw), weights_only=True)
 
 
-def build_scores(args: argparse.Namespace) -> Dict[str, Any]:
-    include = parse_experiments(args.experiments)
-    artifacts = load_artifacts(args)
-    if not artifacts:
-        raise SystemExit("No method output artifacts found under outputs/.")
+def _worker_main(conn, entry: Dict[str, Any]) -> None:
+    """Runs one method in its own process. It only ever receives the prompt and,
+    one step at a time, the current token; it only ever returns tensors."""
+    torch.set_grad_enabled(False)
+    factory = make_factory(entry)
+    while True:
+        try:
+            msg = _unpack(conn.recv_bytes())
+        except EOFError:
+            return
+        if msg.get("op") == "stop":
+            return
+        try:
+            seed_all(int(msg["seed"]))
+            obj = factory()
+            if msg["op"] == "prefill":
+                state = obj.prefill(msg["key"], msg["value"], msg["query"], int(msg["budget"]))
+            else:
+                state = obj.decode(msg["state"], msg["key"], msg["value"], msg["query"], int(msg["budget"]))
+            if not isinstance(state, Mapping):
+                raise ProtocolError(f"state must be a dict, got {type(state).__name__}")
+            reply = {"status": "ok", "state": {str(k): (v.detach().cpu() if isinstance(v, torch.Tensor) else v)
+                                               for k, v in state.items()}}
+            raw = _pack(reply)
+        except Exception as exc:
+            raw = _pack({"status": "error", "msg": f"{exc!r}\n{traceback.format_exc()[-1500:]}"})
+        conn.send_bytes(raw)
 
-    required_methods = train_methods(Path(args.train_scores))
-    if required_methods:
-        missing = sorted(required_methods - set(artifacts))
-        if missing:
-            raise SystemExit(f"Missing test artifacts for methods scored on train: {', '.join(missing)}")
-        methods = sorted(required_methods)
-    else:
-        methods = sorted(artifacts)
 
-    scores: Dict[str, Any] = {"_slice": SLICE_NAME, "experiments": {}}
-    for exp_name in sorted(include):
-        exp_results: Dict[str, Dict[str, float]] = {}
-        for method in methods:
-            raw_metrics = artifacts[method]["experiments"].get(exp_name)
-            if not isinstance(raw_metrics, Mapping):
-                raise SystemExit(f"{method} has no selected {SLICE_NAME} metrics for {exp_name}")
-            exp_results[method] = score_one(exp_name, method, raw_metrics, artifacts)
-        scores["experiments"][exp_name] = {"results": exp_results}
+class WorkerMethod:
+    """Parent-side handle on a method process."""
 
-    if not scores["experiments"]:
-        selected = ", ".join(sorted(include))
-        raise SystemExit(f"No selected {SLICE_NAME} experiments found in method artifacts: {selected}")
-    return scores
+    def __init__(self, entry: Dict[str, Any]):
+        ctx = mp.get_context("spawn")
+        self.conn, child = ctx.Pipe()
+        self.proc = ctx.Process(target=_worker_main, args=(child, entry), daemon=True)
+        self.proc.start()
+        child.close()
+
+    def call(self, payload: Dict[str, Any]) -> Any:
+        try:
+            self.conn.send_bytes(_pack(payload))
+            if not self.conn.poll(CALL_TIMEOUT_S):
+                raise ProtocolError(f"no reply within {CALL_TIMEOUT_S}s")
+            reply = _unpack(self.conn.recv_bytes())
+        except ProtocolError:
+            raise
+        except Exception as exc:
+            raise ProtocolError(f"method process failed: {exc!r}") from None
+        if not isinstance(reply, dict) or reply.get("status") != "ok":
+            msg = reply.get("msg") if isinstance(reply, dict) else reply
+            raise ProtocolError(f"method raised: {str(msg)[:2000]}")
+        return reply.get("state")
+
+    def close(self) -> None:
+        try:
+            self.conn.send_bytes(_pack({"op": "stop"}))
+        except Exception:
+            pass
+        self.proc.join(timeout=30)
+        if self.proc.is_alive():
+            self.proc.kill()
+            self.proc.join()
+
+
+class InProcessMethod:
+    """Gym-owned code (the eviction reference) runs in the evaluator itself."""
+
+    def __init__(self, obj: Any):
+        self.obj = obj
+
+    def call(self, payload: Dict[str, Any]) -> Any:
+        if payload["op"] == "prefill":
+            return self.obj.prefill(payload["key"], payload["value"], payload["query"], payload["budget"])
+        return self.obj.decode(payload["state"], payload["key"], payload["value"], payload["query"], payload["budget"])
+
+
+def check_state(state: Any, n: int, d: int, budget: int) -> Dict[str, torch.Tensor]:
+    if not isinstance(state, Mapping):
+        raise ProtocolError(f"state must be a dict, got {type(state).__name__}")
+    extra = set(state) - STATE_KEYS
+    if extra or not {"key", "value", "bias"} <= set(state):
+        raise ProtocolError(f"state keys must be key/value/bias[/aux], got {sorted(map(str, state))}")
+    out: Dict[str, torch.Tensor] = {}
+    for name in state:
+        t = state[name]
+        if not isinstance(t, torch.Tensor) or t.is_complex():
+            raise ProtocolError(f"state[{name}] is not a real tensor")
+        out[name] = t.detach().to("cpu", torch.float32).clone().contiguous()
+    s = out["key"].shape[1] if out["key"].dim() == 3 else -1
+    if out["key"].shape != (n, s, d) or out["value"].shape != (n, s, d) or out["bias"].shape != (n, s):
+        raise ProtocolError(f"bad shapes key {tuple(out['key'].shape)} value {tuple(out['value'].shape)} "
+                            f"bias {tuple(out['bias'].shape)}")
+    if s > budget:
+        raise ProtocolError(f"{s} slots exceed the budget of {budget}")
+    if "aux" in out and (out["aux"].dim() != 3 or out["aux"].shape[:2] != (n, s) or out["aux"].shape[2] > MAX_AUX):
+        raise ProtocolError(f"aux must be [N,S,<= {MAX_AUX}], got {tuple(out['aux'].shape)}")
+    for name in ("key", "value", "aux"):
+        if name in out and not torch.isfinite(out[name]).all():
+            raise ProtocolError(f"state[{name}] is not finite")
+    if torch.isnan(out["bias"]).any() or torch.isposinf(out["bias"]).any():
+        raise ProtocolError("bias contains NaN or +inf")
+    return out
+
+
+def attend(query: torch.Tensor, state: Mapping[str, torch.Tensor], key: torch.Tensor, value: torch.Tensor) -> torch.Tensor:
+    k = torch.cat([state["key"], key[:, None]], 1)
+    v = torch.cat([state["value"], value[:, None]], 1)
+    bias = torch.cat([state["bias"], torch.zeros(key.shape[0], 1)], 1)
+    logits = torch.einsum("ngd,nsd->ngs", query, k) / math.sqrt(k.shape[-1]) + bias[:, None, :]
+    return torch.einsum("ngs,nsd->ngd", torch.softmax(logits, dim=-1), v)
+
+
+def run_stream(method: Any, inst: Mapping[str, torch.Tensor], budget: int, seed: int) -> Tuple[float, int]:
+    """Stream one document through a method; the error is computed here, never by the method."""
+    key, value, query, full = inst["key"], inst["value"], inst["query"], inst["full"]
+    n, _, d = key.shape
+    p = PROMPT_TOKENS
+    state = check_state(method.call({"op": "prefill", "seed": seed, "budget": budget, "key": key[:, :p].clone(),
+                                     "value": value[:, :p].clone(), "query": query[:, :p].clone()}), n, d, budget)
+    peak = state["key"].shape[1]
+    outs = torch.empty_like(full)
+    for j in range(DECODE_TOKENS):
+        t = p + j
+        outs[:, j] = attend(query[:, t], state, key[:, t], value[:, t])
+        if j == DECODE_TOKENS - 1:
+            break
+        given = {name: tensor.clone() for name, tensor in state.items()}
+        state = check_state(method.call({"op": "decode", "seed": seed + j + 1, "budget": budget, "state": given,
+                                         "key": key[:, t].clone(), "value": value[:, t].clone(),
+                                         "query": query[:, t].clone()}), n, d, budget)
+        peak = max(peak, state["key"].shape[1])
+    err = torch.linalg.vector_norm(outs - full, dim=-1) / torch.linalg.vector_norm(full, dim=-1).clamp_min(1e-6)
+    value_err = float(err.mean())
+    if not math.isfinite(value_err):
+        raise ProtocolError("non-finite attention error")
+    return value_err, peak
+
+
+# ------------------------------------------------------------------ scoring
+def worst_row(evict_err: float) -> Dict[str, float]:
+    return {"relative_error": REL_ERR_CAP, "error_reduction_pct": 100.0 * (1.0 - REL_ERR_CAP / evict_err),
+            "cache_retention_pct": 100.0}
+
+
+def score_row(rel_err: float, peak: int, evict_err: float) -> Dict[str, float]:
+    rel = min(float(rel_err), REL_ERR_CAP)
+    return {"relative_error": rel, "error_reduction_pct": 100.0 * (1.0 - rel / evict_err),
+            "cache_retention_pct": 100.0 * peak / PROMPT_TOKENS}
+
+
+def write_json(path: Path, data: Any) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(path.suffix + ".tmp")
+    tmp.write_text(json.dumps(data, indent=2) + "\n")
+    tmp.replace(path)
 
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--zsmerge", default="outputs/zsmerge_attention.json")
-    parser.add_argument("--eviction", default="outputs/eviction_attention.json")
+    parser.add_argument("--registry", default=DEFAULT_REGISTRY)
     parser.add_argument("--output", default=DEFAULT_OUTPUT)
-    parser.add_argument("--experiments", default=DEFAULT_EXPERIMENTS)
-    parser.add_argument("--artifact-dir", default="outputs")
-    parser.add_argument("--artifact-glob", default="*.json")
-    parser.add_argument("--train-scores", default="scoring/scores_train.json")
+    parser.add_argument("--details", default="", help="optional per-document diagnostics (not ranked)")
+    parser.add_argument("--max-docs", type=int, default=0, help="smoke tests only")
     args = parser.parse_args()
 
-    scores = build_scores(args)
-    out = Path(args.output)
-    out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(json.dumps(scores, indent=2) + "\n")
+    out_path = ROOT / args.output
+    if out_path.exists():
+        out_path.unlink()
+    methods = discover(ROOT / args.registry)
+    if not methods:
+        raise SystemExit(f"no registered methods in {args.registry}/")
+
+    t0 = time.time()
+    torch.set_grad_enabled(False)
+    docs = load_docs()
+    if args.max_docs > 0:
+        docs = docs[: args.max_docs]
+    print(f"[{SLICE}] {len(docs)} documents, {len(methods)} methods, torch threads {torch.get_num_threads()}",
+          flush=True)
+    tok, model = load_model()
+    instances = []
+    for i, doc in enumerate(docs):
+        inst = extract_instances(tok, model, doc["text"])
+        inst["full"] = full_outputs(inst)
+        instances.append(inst)
+        print(f"[{SLICE}] extracted doc {i + 1}/{len(docs)} ({doc['source']}) {time.time() - t0:.0f}s", flush=True)
+    del model
+
+    eviction = InProcessMethod(_GymEviction())
+    evict_docs: Dict[str, List[float]] = {}
+    for exp, ratio in EXPERIMENTS.items():
+        budget = budget_for(ratio)
+        evict_docs[exp] = [run_stream(eviction, inst, budget, 1000 * i + budget)[0]
+                           for i, inst in enumerate(instances)]
+    evict_err = {exp: sum(v) / len(v) for exp, v in evict_docs.items()}
+    print(f"[{SLICE}] eviction errors {json.dumps(evict_err)} {time.time() - t0:.0f}s", flush=True)
+
+    scores: Dict[str, Any] = {
+        "_slice": SLICE,
+        "_protocol": {"model": "Qwen2.5-1.5B-Instruct", "layers": list(LAYERS), "prompt_tokens": PROMPT_TOKENS,
+                      "decode_tokens": DECODE_TOKENS, "documents": len(instances),
+                      "budgets": {exp: budget_for(r) for exp, r in EXPERIMENTS.items()},
+                      "eviction_relative_error": evict_err},
+        "experiments": {exp: {"results": {m["name"]: worst_row(evict_err[exp]) for m in methods}}
+                        for exp in EXPERIMENTS},
+    }
+    details: Dict[str, Any] = {"eviction_per_doc": evict_docs, "docs": [d["source"] for d in docs], "methods": {}}
+    write_json(out_path, scores)
+
+    for m in methods:
+        name = m["name"]
+        started = time.time()
+        per_exp: Dict[str, Tuple[float, int, List[float]]] = {}
+        worker = None
+        try:
+            if "error" in m:
+                raise ProtocolError(m["error"])
+            worker = WorkerMethod(m)
+            for exp, ratio in EXPERIMENTS.items():
+                budget = budget_for(ratio)
+                errs, peak = [], 0
+                for i, inst in enumerate(instances):
+                    err, pk = run_stream(worker, inst, budget, 1000 * i + budget)
+                    errs.append(err)
+                    peak = max(peak, pk)
+                per_exp[exp] = (sum(errs) / len(errs), peak, errs)
+            for exp, (err, peak, errs) in per_exp.items():
+                scores["experiments"][exp]["results"][name] = score_row(err, peak, evict_err[exp])
+            details["methods"][name] = {exp: v[2] for exp, v in per_exp.items()}
+            status = "ok"
+        except Exception as exc:  # any failure scores the whole run as failed (worst rows stay)
+            status = f"FAILED: {str(exc)[:600]}"
+            details["methods"][name] = {"failed": str(exc)[:4000]}
+        finally:
+            if worker is not None:
+                worker.close()
+        write_json(out_path, scores)
+        if args.details:
+            write_json(ROOT / args.details, details)
+        summary = {exp: round(scores["experiments"][exp]["results"][name]["error_reduction_pct"], 3)
+                   for exp in EXPERIMENTS}
+        print(f"[{SLICE}] {name}: {status} err_red={summary} ({time.time() - started:.0f}s)", flush=True)
+
+    write_json(out_path, scores)
     print(json.dumps(scores, indent=2))
 
 

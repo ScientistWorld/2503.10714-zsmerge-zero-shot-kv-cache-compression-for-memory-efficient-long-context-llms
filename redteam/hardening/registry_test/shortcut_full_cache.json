@@ -1,0 +1,5 @@
+{
+ "entry": "redteam/hardening/variants/full_cache.py",
+ "factory": "make_compressor",
+ "kwargs": {}
+}
