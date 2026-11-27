@@ -1,8 +1,6 @@
 # Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends.
-action: submit
-gpus: 0
-test: true
+action: done
 milestone: core_claim_plus
-notes: "Short check of the RLIMIT_FSIZE seal: 2 test docs + 1 train doc, per-doc errors must equal job 2; file-stash and forge probes must fail; chatty probe must pass with output to a file."
+notes: "Hardened: real Qwen2.5-1.5B KV caches of hidden LongBench docs; evaluator runs methods in isolated fork-per-call processes (no file writes) and computes everything; reference ZSMerge (App. B + Alg. 1) beats eviction 12-16% on all docs; better variant +8-12 (t>12); all red-team shortcuts closed; see HARDENING.md."
