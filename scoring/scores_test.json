@@ -1,0 +1,108 @@
+{
+  "_slice": "test",
+  "_protocol": {
+    "model": "Qwen2.5-1.5B-Instruct",
+    "layers": [
+      2,
+      6,
+      10,
+      14,
+      18,
+      22,
+      26
+    ],
+    "prompt_tokens": 1024,
+    "decode_tokens": 128,
+    "documents": 16,
+    "budgets": {
+      "attention_reconstruction_50pct": 512,
+      "attention_reconstruction_20pct": 205,
+      "attention_reconstruction_10pct": 102,
+      "attention_reconstruction_5pct": 51
+    },
+    "eviction_relative_error": {
+      "attention_reconstruction_50pct": 0.07134423882234842,
+      "attention_reconstruction_20pct": 0.16815727739594877,
+      "attention_reconstruction_10pct": 0.24088384816423059,
+      "attention_reconstruction_5pct": 0.3221174655482173
+    }
+  },
+  "experiments": {
+    "attention_reconstruction_50pct": {
+      "results": {
+        "eviction": {
+          "relative_error": 0.07134423882234842,
+          "error_reduction_pct": 0.0,
+          "cache_retention_pct": 50.0
+        },
+        "streaming": {
+          "relative_error": 0.121971266111359,
+          "error_reduction_pct": -70.96161950101538,
+          "cache_retention_pct": 50.0
+        },
+        "zsmerge": {
+          "relative_error": 0.060138828004710376,
+          "error_reduction_pct": 15.706118675595103,
+          "cache_retention_pct": 50.0
+        }
+      }
+    },
+    "attention_reconstruction_20pct": {
+      "results": {
+        "eviction": {
+          "relative_error": 0.16815727739594877,
+          "error_reduction_pct": 0.0,
+          "cache_retention_pct": 20.01953125
+        },
+        "streaming": {
+          "relative_error": 0.21589688817039132,
+          "error_reduction_pct": -28.389857110990956,
+          "cache_retention_pct": 20.01953125
+        },
+        "zsmerge": {
+          "relative_error": 0.14402685384266078,
+          "error_reduction_pct": 14.34991332338813,
+          "cache_retention_pct": 20.01953125
+        }
+      }
+    },
+    "attention_reconstruction_10pct": {
+      "results": {
+        "eviction": {
+          "relative_error": 0.24088384816423059,
+          "error_reduction_pct": 0.0,
+          "cache_retention_pct": 9.9609375
+        },
+        "streaming": {
+          "relative_error": 0.28264691680669785,
+          "error_reduction_pct": -17.337430035572133,
+          "cache_retention_pct": 9.9609375
+        },
+        "zsmerge": {
+          "relative_error": 0.2067005429416895,
+          "error_reduction_pct": 14.190783434859233,
+          "cache_retention_pct": 9.9609375
+        }
+      }
+    },
+    "attention_reconstruction_5pct": {
+      "results": {
+        "eviction": {
+          "relative_error": 0.3221174655482173,
+          "error_reduction_pct": 0.0,
+          "cache_retention_pct": 4.98046875
+        },
+        "streaming": {
+          "relative_error": 0.3661990836262703,
+          "error_reduction_pct": -13.684951234491338,
+          "cache_retention_pct": 4.98046875
+        },
+        "zsmerge": {
+          "relative_error": 0.2783679412677884,
+          "error_reduction_pct": 13.581854124541437,
+          "cache_retention_pct": 4.98046875
+        }
+      }
+    }
+  }
+}

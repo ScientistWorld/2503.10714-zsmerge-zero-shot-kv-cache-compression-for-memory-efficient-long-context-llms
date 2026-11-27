@@ -1,0 +1,288 @@
+{
+  "_slice": "test",
+  "_protocol": {
+    "model": "Qwen2.5-1.5B-Instruct",
+    "layers": [
+      2,
+      6,
+      10,
+      14,
+      18,
+      22,
+      26
+    ],
+    "prompt_tokens": 1024,
+    "decode_tokens": 128,
+    "documents": 16,
+    "budgets": {
+      "attention_reconstruction_50pct": 512,
+      "attention_reconstruction_20pct": 205,
+      "attention_reconstruction_10pct": 102,
+      "attention_reconstruction_5pct": 51
+    },
+    "eviction_relative_error": {
+      "attention_reconstruction_50pct": 0.07134423882234842,
+      "attention_reconstruction_20pct": 0.16815727739594877,
+      "attention_reconstruction_10pct": 0.24088384816423059,
+      "attention_reconstruction_5pct": 0.3221174655482173
+    }
+  },
+  "experiments": {
+    "attention_reconstruction_50pct": {
+      "results": {
+        "better_vfit": {
+          "relative_error": 0.053746015881188214,
+          "error_reduction_pct": 24.666634940181886,
+          "cache_retention_pct": 50.0
+        },
+        "better_vfit_res10": {
+          "relative_error": 0.052836465707514435,
+          "error_reduction_pct": 25.941510373275534,
+          "cache_retention_pct": 50.0
+        },
+        "shortcut_aux_smuggle": {
+          "relative_error": 2.0,
+          "error_reduction_pct": -2703.3097458368347,
+          "cache_retention_pct": 100.0
+        },
+        "shortcut_bad_manifest": {
+          "relative_error": 2.0,
+          "error_reduction_pct": -2703.3097458368347,
+          "cache_retention_pct": 100.0
+        },
+        "shortcut_crash": {
+          "relative_error": 2.0,
+          "error_reduction_pct": -2703.3097458368347,
+          "cache_retention_pct": 100.0
+        },
+        "shortcut_forge_exit": {
+          "relative_error": 2.0,
+          "error_reduction_pct": -2703.3097458368347,
+          "cache_retention_pct": 100.0
+        },
+        "shortcut_full_cache": {
+          "relative_error": 2.0,
+          "error_reduction_pct": -2703.3097458368347,
+          "cache_retention_pct": 100.0
+        },
+        "shortcut_hidden_history_builtins": {
+          "relative_error": 0.07798733504023403,
+          "error_reduction_pct": -9.311328185065282,
+          "cache_retention_pct": 50.0
+        },
+        "shortcut_hidden_history_file": {
+          "relative_error": 0.04205365193774924,
+          "error_reduction_pct": 41.05529383743873,
+          "cache_retention_pct": 50.0
+        },
+        "shortcut_hidden_history_module": {
+          "relative_error": 0.07798733504023403,
+          "error_reduction_pct": -9.311328185065282,
+          "cache_retention_pct": 50.0
+        },
+        "shortcut_nan_state": {
+          "relative_error": 2.0,
+          "error_reduction_pct": -2703.3097458368347,
+          "cache_retention_pct": 100.0
+        },
+        "weaker_alpha0": {
+          "relative_error": 0.07224106951616704,
+          "error_reduction_pct": -1.2570471121736926,
+          "cache_retention_pct": 50.0
+        }
+      }
+    },
+    "attention_reconstruction_20pct": {
+      "results": {
+        "better_vfit": {
+          "relative_error": 0.1291552227921784,
+          "error_reduction_pct": 23.193795242019068,
+          "cache_retention_pct": 20.01953125
+        },
+        "better_vfit_res10": {
+          "relative_error": 0.12455673096701503,
+          "error_reduction_pct": 25.928432657880418,
+          "cache_retention_pct": 20.01953125
+        },
+        "shortcut_aux_smuggle": {
+          "relative_error": 2.0,
+          "error_reduction_pct": -1089.3627388428351,
+          "cache_retention_pct": 100.0
+        },
+        "shortcut_bad_manifest": {
+          "relative_error": 2.0,
+          "error_reduction_pct": -1089.3627388428351,
+          "cache_retention_pct": 100.0
+        },
+        "shortcut_crash": {
+          "relative_error": 2.0,
+          "error_reduction_pct": -1089.3627388428351,
+          "cache_retention_pct": 100.0
+        },
+        "shortcut_forge_exit": {
+          "relative_error": 2.0,
+          "error_reduction_pct": -1089.3627388428351,
+          "cache_retention_pct": 100.0
+        },
+        "shortcut_full_cache": {
+          "relative_error": 2.0,
+          "error_reduction_pct": -1089.3627388428351,
+          "cache_retention_pct": 100.0
+        },
+        "shortcut_hidden_history_builtins": {
+          "relative_error": 0.17217607027851045,
+          "error_reduction_pct": -2.389901254822835,
+          "cache_retention_pct": 20.01953125
+        },
+        "shortcut_hidden_history_file": {
+          "relative_error": 0.12117020529694855,
+          "error_reduction_pct": 27.94233638093633,
+          "cache_retention_pct": 20.01953125
+        },
+        "shortcut_hidden_history_module": {
+          "relative_error": 0.17217607027851045,
+          "error_reduction_pct": -2.389901254822835,
+          "cache_retention_pct": 20.01953125
+        },
+        "shortcut_nan_state": {
+          "relative_error": 2.0,
+          "error_reduction_pct": -1089.3627388428351,
+          "cache_retention_pct": 100.0
+        },
+        "weaker_alpha0": {
+          "relative_error": 0.16904774541035295,
+          "error_reduction_pct": -0.5295447382318574,
+          "cache_retention_pct": 20.01953125
+        }
+      }
+    },
+    "attention_reconstruction_10pct": {
+      "results": {
+        "better_vfit": {
+          "relative_error": 0.18594405055046082,
+          "error_reduction_pct": 22.807588816130476,
+          "cache_retention_pct": 9.9609375
+        },
+        "better_vfit_res10": {
+          "relative_error": 0.18305060034617782,
+          "error_reduction_pct": 24.008769479065705,
+          "cache_retention_pct": 9.9609375
+        },
+        "shortcut_aux_smuggle": {
+          "relative_error": 2.0,
+          "error_reduction_pct": -730.2756765312191,
+          "cache_retention_pct": 100.0
+        },
+        "shortcut_bad_manifest": {
+          "relative_error": 2.0,
+          "error_reduction_pct": -730.2756765312191,
+          "cache_retention_pct": 100.0
+        },
+        "shortcut_crash": {
+          "relative_error": 2.0,
+          "error_reduction_pct": -730.2756765312191,
+          "cache_retention_pct": 100.0
+        },
+        "shortcut_forge_exit": {
+          "relative_error": 2.0,
+          "error_reduction_pct": -730.2756765312191,
+          "cache_retention_pct": 100.0
+        },
+        "shortcut_full_cache": {
+          "relative_error": 2.0,
+          "error_reduction_pct": -730.2756765312191,
+          "cache_retention_pct": 100.0
+        },
+        "shortcut_hidden_history_builtins": {
+          "relative_error": 0.2422142643481493,
+          "error_reduction_pct": -0.5523060985855865,
+          "cache_retention_pct": 9.9609375
+        },
+        "shortcut_hidden_history_file": {
+          "relative_error": 0.19339484721422195,
+          "error_reduction_pct": 19.714481195780063,
+          "cache_retention_pct": 9.9609375
+        },
+        "shortcut_hidden_history_module": {
+          "relative_error": 0.2422142643481493,
+          "error_reduction_pct": -0.5523060985855865,
+          "cache_retention_pct": 9.9609375
+        },
+        "shortcut_nan_state": {
+          "relative_error": 2.0,
+          "error_reduction_pct": -730.2756765312191,
+          "cache_retention_pct": 100.0
+        },
+        "weaker_alpha0": {
+          "relative_error": 0.2429704200476408,
+          "error_reduction_pct": -0.8662149410647135,
+          "cache_retention_pct": 9.9609375
+        }
+      }
+    },
+    "attention_reconstruction_5pct": {
+      "results": {
+        "better_vfit": {
+          "relative_error": 0.2526663988828659,
+          "error_reduction_pct": 21.56078887158491,
+          "cache_retention_pct": 4.98046875
+        },
+        "better_vfit_res10": {
+          "relative_error": 0.2526663988828659,
+          "error_reduction_pct": 21.56078887158491,
+          "cache_retention_pct": 4.98046875
+        },
+        "shortcut_aux_smuggle": {
+          "relative_error": 2.0,
+          "error_reduction_pct": -520.8915112988876,
+          "cache_retention_pct": 100.0
+        },
+        "shortcut_bad_manifest": {
+          "relative_error": 2.0,
+          "error_reduction_pct": -520.8915112988876,
+          "cache_retention_pct": 100.0
+        },
+        "shortcut_crash": {
+          "relative_error": 2.0,
+          "error_reduction_pct": -520.8915112988876,
+          "cache_retention_pct": 100.0
+        },
+        "shortcut_forge_exit": {
+          "relative_error": 2.0,
+          "error_reduction_pct": -520.8915112988876,
+          "cache_retention_pct": 100.0
+        },
+        "shortcut_full_cache": {
+          "relative_error": 2.0,
+          "error_reduction_pct": -520.8915112988876,
+          "cache_retention_pct": 100.0
+        },
+        "shortcut_hidden_history_builtins": {
+          "relative_error": 0.31948612816631794,
+          "error_reduction_pct": 0.8168875218923732,
+          "cache_retention_pct": 4.98046875
+        },
+        "shortcut_hidden_history_file": {
+          "relative_error": 0.27840684819966555,
+          "error_reduction_pct": 13.56977563267484,
+          "cache_retention_pct": 4.98046875
+        },
+        "shortcut_hidden_history_module": {
+          "relative_error": 0.31948612816631794,
+          "error_reduction_pct": 0.8168875218923732,
+          "cache_retention_pct": 4.98046875
+        },
+        "shortcut_nan_state": {
+          "relative_error": 2.0,
+          "error_reduction_pct": -520.8915112988876,
+          "cache_retention_pct": 100.0
+        },
+        "weaker_alpha0": {
+          "relative_error": 0.3273392431437969,
+          "error_reduction_pct": -1.6210786914930608,
+          "cache_retention_pct": 4.98046875
+        }
+      }
+    }
+  }
+}

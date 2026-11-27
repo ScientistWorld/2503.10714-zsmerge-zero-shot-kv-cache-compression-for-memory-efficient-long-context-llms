@@ -1,20 +1,25 @@
 # Evaluation Targets
 
-## Primary: attention_reconstruction
+Every target below is an entry of `scoring/scores_{train,test}.json`
+(`scores.json` = the train run), one experiment per cache budget:
+`attention_reconstruction_50pct`, `_20pct`, `_10pct`, `_5pct`.
 
-Tests whether a compressed KV cache preserves full-attention outputs under fixed cache budgets.
+## Primary: attention reconstruction under a fixed KV budget (paper Fig. 4)
+
+Decode-step attention outputs of Qwen2.5-1.5B-Instruct with a compressed
+cache, compared to the full cache.
+- **Metric**: `error_reduction_pct` over the evaluator's same-budget eviction
+  cache (higher is better; the paper reports 89.1 / 60.5 / 43.8 / 37.4 at
+  50 / 20 / 10 / 5%, on a different model and measurement)
 - **Metric**: `relative_error` (lower is better)
-- **Metric**: `error_reduction_pct` versus pure eviction at the same budget (higher is better)
-- **How to run**: `bash scripts/reproduce.sh`, then inspect `scoring/scores.json`
+- **How to run**: `bash scripts/evaluate_train.sh` (all registered methods)
 
-## Constraint: cache_budget
+## Constraint: cache budget
 
-Tests whether the method respects the declared cache-retention budget rather than improving quality by keeping more tokens.
-- **Metric**: `cache_retention_pct` (lower is better when quality is maintained)
-- **How to run**: `bash scripts/evaluate.sh` after method artifacts exist
-
-## Constraint: auxiliary_capacity
-
-Tracks the number of additional compressed-cache summary slots used so improvements cannot come solely from adding unbounded extra memory.
-- **Metric**: `residual_slots` (lower is better for a fixed quality target)
-- **How to run**: `bash scripts/evaluate.sh` after method artifacts exist
+The paper's claim is better outputs at the same memory. The cache may never
+hold more than the budget's number of slots (plus the token being decoded),
+and no history may be kept outside the returned cache.
+- **Metric**: `cache_retention_pct` = 100 x peak slots / prompt tokens
+  (reported, coefficient 0). Any violation of the budget or of the protocol
+  fails the run: worst value in every metric of every experiment.
+- **How to run**: enforced by `eval/` in every evaluation.

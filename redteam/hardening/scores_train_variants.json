@@ -1,0 +1,88 @@
+{
+  "_slice": "train",
+  "_protocol": {
+    "model": "Qwen2.5-1.5B-Instruct",
+    "layers": [
+      2,
+      6,
+      10,
+      14,
+      18,
+      22,
+      26
+    ],
+    "prompt_tokens": 1024,
+    "decode_tokens": 128,
+    "documents": 16,
+    "budgets": {
+      "attention_reconstruction_50pct": 512,
+      "attention_reconstruction_20pct": 205,
+      "attention_reconstruction_10pct": 102,
+      "attention_reconstruction_5pct": 51
+    },
+    "eviction_relative_error": {
+      "attention_reconstruction_50pct": 0.07753683696500957,
+      "attention_reconstruction_20pct": 0.18702785717323422,
+      "attention_reconstruction_10pct": 0.27095639053732157,
+      "attention_reconstruction_5pct": 0.35055884905159473
+    }
+  },
+  "experiments": {
+    "attention_reconstruction_50pct": {
+      "results": {
+        "better_vfit": {
+          "relative_error": 0.0610039581079036,
+          "error_reduction_pct": 21.322611940653246,
+          "cache_retention_pct": 50.0
+        },
+        "weaker_alpha0": {
+          "relative_error": 0.07860699528828263,
+          "error_reduction_pct": -1.3801934218131695,
+          "cache_retention_pct": 50.0
+        }
+      }
+    },
+    "attention_reconstruction_20pct": {
+      "results": {
+        "better_vfit": {
+          "relative_error": 0.14820315828546882,
+          "error_reduction_pct": 20.75877865178346,
+          "cache_retention_pct": 20.01953125
+        },
+        "weaker_alpha0": {
+          "relative_error": 0.1881386088207364,
+          "error_reduction_pct": -0.5938963661832108,
+          "cache_retention_pct": 20.01953125
+        }
+      }
+    },
+    "attention_reconstruction_10pct": {
+      "results": {
+        "better_vfit": {
+          "relative_error": 0.21397580858319998,
+          "error_reduction_pct": 21.02942906831832,
+          "cache_retention_pct": 9.9609375
+        },
+        "weaker_alpha0": {
+          "relative_error": 0.2734320042654872,
+          "error_reduction_pct": -0.9136576270655006,
+          "cache_retention_pct": 9.9609375
+        }
+      }
+    },
+    "attention_reconstruction_5pct": {
+      "results": {
+        "better_vfit": {
+          "relative_error": 0.2788145784288645,
+          "error_reduction_pct": 20.46568523853496,
+          "cache_retention_pct": 4.98046875
+        },
+        "weaker_alpha0": {
+          "relative_error": 0.3554111495614052,
+          "error_reduction_pct": -1.3841614675932146,
+          "cache_retention_pct": 4.98046875
+        }
+      }
+    }
+  }
+}

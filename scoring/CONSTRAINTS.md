@@ -2,24 +2,39 @@
 
 ## Model And Computation
 
-For the included attention-reconstruction benchmark, scientists must use the provided tensor-generation configuration or an explicitly documented smaller setting for smoke tests. Increasing sequence length, hidden dimension, number of heads, batch count, or evaluation-query count is not allowed for reported scores unless the reference benchmark is updated for everyone.
+The model is the frozen Qwen2.5-1.5B-Instruct at the pinned revision fetched
+by `scripts/download.sh`; the evaluator checks its files by hash. No fine-tuning
+of the model, no other model in the attention path. Prompt length (1024),
+decode length (128), layers, and the four budgets are fixed by `eval/`.
 
-## Data
+## Interface
 
-The synthetic KV tensors are generated from the fixed code and seed in `data/attention_problem.py`. Do not replace the generator with an easier distribution for reported scores. Additional generation-quality experiments may use the downloaded model and public datasets, but must be reported as separate experiments.
+A method is a Python file registered in `registry/<name>.json`, exposing
+`make_compressor(**kwargs)` -> object with `prefill(key, value, query, budget)`
+and `decode(state, key, value, query, budget)` (see `briefing/evaluation.md`).
+It may use any computation on the tensors it is given. It may be tuned or
+trained on the train slice and any public data, but not on test documents.
 
-## Cache Budget
+## Memory
 
-Reported improvements must use the same cache-retention percentages as the scored benchmark in `scoring/scores.json`: 20% and 5%. A method may rearrange how the budget is allocated internally, but it may not keep more KV slots than the stated budget for that experiment. The 50% and 10% settings remain in `scoring/reference.json` as paper context and may be added back only after a method produces paper-consistent scores for them.
+- At most `budget` slots in every returned state; a slot is one key, one value
+  and one logit bias, plus at most 4 auxiliary floats.
+- The returned state is the only memory between calls. Each call runs in a
+  fresh process; writing history to files, other processes, or any other
+  channel to get around this is forbidden.
+- The method may not read `eval/`, the test documents, or anything derived
+  from them, and may not tamper with the evaluator, the registry entries of
+  other methods, or the model files.
 
 ## Evaluation
 
-All reported scores must be produced by `scripts/evaluate.sh`, which reads output artifacts and does not import from `method/`. Do not edit evaluation code to call a specific solution implementation.
+Scores come only from `scripts/evaluate_train.sh` / `scripts/evaluate.sh`
+(visible) and `scripts/evaluate_test.sh` (hidden test), which run the method
+themselves. Numbers a method writes anywhere are ignored.
 
 ## Compliance Checklist
 
-- [ ] Reported scores use the fixed benchmark seed and tensor sizes
-- [ ] Cache retention percentages are unchanged
-- [ ] No method keeps more active KV slots than the experiment budget
-- [ ] `eval/` does not import from `method/`
-- [ ] `scripts/evaluate.sh` writes `scoring/scores.json`
+- [ ] Method registered in `registry/` and runs through `scripts/evaluate_train.sh`
+- [ ] Never more than `budget` slots; no state outside the returned cache
+- [ ] Model weights unchanged; no fine-tuning
+- [ ] `eval/` does not import from `method/`; evaluation code unchanged
