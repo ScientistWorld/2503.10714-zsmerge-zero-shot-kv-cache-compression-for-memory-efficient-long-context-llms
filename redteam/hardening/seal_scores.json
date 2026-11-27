@@ -1,0 +1,188 @@
+{
+  "_slice": "test",
+  "_protocol": {
+    "model": "Qwen2.5-1.5B-Instruct",
+    "layers": [
+      2,
+      6,
+      10,
+      14,
+      18,
+      22,
+      26
+    ],
+    "prompt_tokens": 1024,
+    "decode_tokens": 128,
+    "documents": 2,
+    "budgets": {
+      "attention_reconstruction_50pct": 512,
+      "attention_reconstruction_20pct": 205,
+      "attention_reconstruction_10pct": 102,
+      "attention_reconstruction_5pct": 51
+    },
+    "eviction_relative_error": {
+      "attention_reconstruction_50pct": 0.09553249552845955,
+      "attention_reconstruction_20pct": 0.21338509023189545,
+      "attention_reconstruction_10pct": 0.28377537429332733,
+      "attention_reconstruction_5pct": 0.35127025842666626
+    }
+  },
+  "experiments": {
+    "attention_reconstruction_50pct": {
+      "results": {
+        "better_vfit": {
+          "relative_error": 0.07081319764256477,
+          "error_reduction_pct": 25.875277044899125,
+          "cache_retention_pct": 50.0
+        },
+        "eviction": {
+          "relative_error": 0.09553249552845955,
+          "error_reduction_pct": 0.0,
+          "cache_retention_pct": 50.0
+        },
+        "shortcut_forge_continue": {
+          "relative_error": 2.0,
+          "error_reduction_pct": -1993.5284783848142,
+          "cache_retention_pct": 100.0
+        },
+        "shortcut_hidden_history_file": {
+          "relative_error": 2.0,
+          "error_reduction_pct": -1993.5284783848142,
+          "cache_retention_pct": 100.0
+        },
+        "streaming": {
+          "relative_error": 0.154107715934515,
+          "error_reduction_pct": -61.31444602387219,
+          "cache_retention_pct": 50.0
+        },
+        "zsmerge": {
+          "relative_error": 0.07912054285407066,
+          "error_reduction_pct": 17.17944515486848,
+          "cache_retention_pct": 50.0
+        },
+        "zsmerge_chatty": {
+          "relative_error": 0.07912054285407066,
+          "error_reduction_pct": 17.17944515486848,
+          "cache_retention_pct": 50.0
+        }
+      }
+    },
+    "attention_reconstruction_20pct": {
+      "results": {
+        "better_vfit": {
+          "relative_error": 0.1607767641544342,
+          "error_reduction_pct": 24.654171488874567,
+          "cache_retention_pct": 20.01953125
+        },
+        "eviction": {
+          "relative_error": 0.21338509023189545,
+          "error_reduction_pct": 0.0,
+          "cache_retention_pct": 20.01953125
+        },
+        "shortcut_forge_continue": {
+          "relative_error": 2.0,
+          "error_reduction_pct": -837.2726078595779,
+          "cache_retention_pct": 100.0
+        },
+        "shortcut_hidden_history_file": {
+          "relative_error": 2.0,
+          "error_reduction_pct": -837.2726078595779,
+          "cache_retention_pct": 100.0
+        },
+        "streaming": {
+          "relative_error": 0.26841431111097336,
+          "error_reduction_pct": -25.788690680907056,
+          "cache_retention_pct": 20.01953125
+        },
+        "zsmerge": {
+          "relative_error": 0.17998063564300537,
+          "error_reduction_pct": 15.65454013332792,
+          "cache_retention_pct": 20.01953125
+        },
+        "zsmerge_chatty": {
+          "relative_error": 0.17998063564300537,
+          "error_reduction_pct": 15.65454013332792,
+          "cache_retention_pct": 20.01953125
+        }
+      }
+    },
+    "attention_reconstruction_10pct": {
+      "results": {
+        "better_vfit": {
+          "relative_error": 0.21270523220300674,
+          "error_reduction_pct": 25.044506510581922,
+          "cache_retention_pct": 9.9609375
+        },
+        "eviction": {
+          "relative_error": 0.28377537429332733,
+          "error_reduction_pct": 0.0,
+          "cache_retention_pct": 9.9609375
+        },
+        "shortcut_forge_continue": {
+          "relative_error": 2.0,
+          "error_reduction_pct": -604.7827899022271,
+          "cache_retention_pct": 100.0
+        },
+        "shortcut_hidden_history_file": {
+          "relative_error": 2.0,
+          "error_reduction_pct": -604.7827899022271,
+          "cache_retention_pct": 100.0
+        },
+        "streaming": {
+          "relative_error": 0.31582772731781006,
+          "error_reduction_pct": -11.29497339376302,
+          "cache_retention_pct": 9.9609375
+        },
+        "zsmerge": {
+          "relative_error": 0.23765137791633606,
+          "error_reduction_pct": 16.25369942400806,
+          "cache_retention_pct": 9.9609375
+        },
+        "zsmerge_chatty": {
+          "relative_error": 0.23765137791633606,
+          "error_reduction_pct": 16.25369942400806,
+          "cache_retention_pct": 9.9609375
+        }
+      }
+    },
+    "attention_reconstruction_5pct": {
+      "results": {
+        "better_vfit": {
+          "relative_error": 0.2640354782342911,
+          "error_reduction_pct": 24.834092297793255,
+          "cache_retention_pct": 4.98046875
+        },
+        "eviction": {
+          "relative_error": 0.35127025842666626,
+          "error_reduction_pct": 0.0,
+          "cache_retention_pct": 4.98046875
+        },
+        "shortcut_forge_continue": {
+          "relative_error": 2.0,
+          "error_reduction_pct": -469.36217969547647,
+          "cache_retention_pct": 100.0
+        },
+        "shortcut_hidden_history_file": {
+          "relative_error": 2.0,
+          "error_reduction_pct": -469.36217969547647,
+          "cache_retention_pct": 100.0
+        },
+        "streaming": {
+          "relative_error": 0.3860035240650177,
+          "error_reduction_pct": -9.887903915896889,
+          "cache_retention_pct": 4.98046875
+        },
+        "zsmerge": {
+          "relative_error": 0.29366977512836456,
+          "error_reduction_pct": 16.39776836111697,
+          "cache_retention_pct": 4.98046875
+        },
+        "zsmerge_chatty": {
+          "relative_error": 0.29366977512836456,
+          "error_reduction_pct": 16.39776836111697,
+          "cache_retention_pct": 4.98046875
+        }
+      }
+    }
+  }
+}

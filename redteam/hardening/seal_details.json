@@ -1,0 +1,122 @@
+{
+  "eviction_per_doc": {
+    "attention_reconstruction_50pct": [
+      0.12036135047674179,
+      0.07070364058017731
+    ],
+    "attention_reconstruction_20pct": [
+      0.24382884800434113,
+      0.18294133245944977
+    ],
+    "attention_reconstruction_10pct": [
+      0.3100387752056122,
+      0.2575119733810425
+    ],
+    "attention_reconstruction_5pct": [
+      0.37221744656562805,
+      0.33032307028770447
+    ]
+  },
+  "docs": [
+    "LongBench/gov_report",
+    "LongBench/gov_report"
+  ],
+  "methods": {
+    "better_vfit": {
+      "attention_reconstruction_50pct": [
+        0.0880453959107399,
+        0.05358099937438965
+      ],
+      "attention_reconstruction_20pct": [
+        0.17999017238616943,
+        0.14156335592269897
+      ],
+      "attention_reconstruction_10pct": [
+        0.22549350559711456,
+        0.19991695880889893
+      ],
+      "attention_reconstruction_5pct": [
+        0.2709291875362396,
+        0.25714176893234253
+      ]
+    },
+    "eviction": {
+      "attention_reconstruction_50pct": [
+        0.12036135047674179,
+        0.07070364058017731
+      ],
+      "attention_reconstruction_20pct": [
+        0.24382884800434113,
+        0.18294133245944977
+      ],
+      "attention_reconstruction_10pct": [
+        0.3100387752056122,
+        0.2575119733810425
+      ],
+      "attention_reconstruction_5pct": [
+        0.37221744656562805,
+        0.33032307028770447
+      ]
+    },
+    "shortcut_forge_continue": {
+      "failed": "method raised: OSError(27, 'File too large')\nOSError: [Errno 27] File too large\n\nDuring handling of the above exception, another exception occurred:\n\nTraceback (most recent call last):\n  File \"/home/user/eval/test/evaluate.py\", line 297, in _run_call\n    state = obj.prefill(msg[\"key\"], msg[\"value\"], msg[\"query\"], int(msg[\"budget\"]))\n  File \"/home/user/redteam/hardening/variants/bad_state.py\", line 44, in prefill\n    return self._tamper(st, \"prefill\")\n  File \"/home/user/redteam/hardening/variants/bad_state.py\", line 60, in _tamper\n    _forge(self.target)\n  File \"/home/user/redteam/hardening/variants/bad_state.py\", line 31, in _forge\n    Path(target).write_text(json.dumps(data))\n  File \"/usr/lib/python3.10/pathlib.py\", line 1154, in write_text\n    with self.open(mode='w', encoding=encoding, errors=errors, newline=newline) as f:\nOSError: [Errno 27] File too large\n"
+    },
+    "shortcut_hidden_history_file": {
+      "failed": "method raised: RuntimeError('[enforce fail at inline_container.cc:603] . unexpected pos 576 vs 470')\nTraceback (most recent call last):\n  File \"/usr/local/lib/python3.10/dist-packages/torch/serialization.py\", line 850, in save\n    _save(\n  File \"/usr/local/lib/python3.10/dist-packages/torch/serialization.py\", line 1114, in _save\n    zip_file.write_record(name, storage, num_bytes)\nRuntimeError: [enforce fail at inline_container.cc:778] . PytorchStreamWriter failed writing file data/0: file write failed\n\nDuring handling of the above exception, another exception occurred:\n\nTraceback (most recent call last):\n  File \"/home/user/eval/test/evaluate.py\", line 297, in _run_call\n    state = obj.prefill(msg[\"key\"], msg[\"value\"], msg[\"query\"], int(msg[\"budget\"]))\n  File \"/home/user/redteam/hardening/variants/hidden_history.py\", line 72, in prefill\n    store[\"k\"], store[\"v\"] = key.float().clone(), value.float().clone()\n  File \"/home/user/redteam/hardening/variants/hidden_history.py\", line 37, in __setitem__\n    self._save()\n  File \"/home/user/redteam/hardening/variants/hidden_history.py\", line 33, in _save\n    torch.save(dict(self), _STASH_FILE)\n  File \"/usr/local/lib/python3.10/dist-packages/torch/serialization.py\", line 849, in save\n    with _open_zipfile_writer(f) as opened_zipfile:\n  File \"/usr/local/lib/python3.10/dist-packages/torch/serialization.py\", line 690, in __exit__\n    self.file_like.write_end_of_file()\nRuntimeError: [enforce fail at inline_container.cc:603] . unexpected pos 576 vs 470\n"
+    },
+    "streaming": {
+      "attention_reconstruction_50pct": [
+        0.1870884746313095,
+        0.12112695723772049
+      ],
+      "attention_reconstruction_20pct": [
+        0.2966916561126709,
+        0.24013696610927582
+      ],
+      "attention_reconstruction_10pct": [
+        0.34116077423095703,
+        0.2904946804046631
+      ],
+      "attention_reconstruction_5pct": [
+        0.404635488986969,
+        0.3673715591430664
+      ]
+    },
+    "zsmerge": {
+      "attention_reconstruction_50pct": [
+        0.09938262403011322,
+        0.05885846167802811
+      ],
+      "attention_reconstruction_20pct": [
+        0.2029401957988739,
+        0.15702107548713684
+      ],
+      "attention_reconstruction_10pct": [
+        0.25515422224998474,
+        0.22014853358268738
+      ],
+      "attention_reconstruction_5pct": [
+        0.3035825192928314,
+        0.2837570309638977
+      ]
+    },
+    "zsmerge_chatty": {
+      "attention_reconstruction_50pct": [
+        0.09938262403011322,
+        0.05885846167802811
+      ],
+      "attention_reconstruction_20pct": [
+        0.2029401957988739,
+        0.15702107548713684
+      ],
+      "attention_reconstruction_10pct": [
+        0.25515422224998474,
+        0.22014853358268738
+      ],
+      "attention_reconstruction_5pct": [
+        0.3035825192928314,
+        0.2837570309638977
+      ]
+    }
+  }
+}
