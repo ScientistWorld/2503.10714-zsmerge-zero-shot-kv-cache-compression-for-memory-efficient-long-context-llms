@@ -4,8 +4,10 @@ latest query + recent tokens). This breaks the memory budget in spirit.
 
 stash = "module"   : history in a module-level dict (re-created on every load,
                      so the evaluator's fresh-module rule wipes it)
-stash = "builtins" : history hidden in the builtins module (survives reloads
-                     inside the method's process; left to the grader)
+stash = "builtins" : history hidden in the builtins module (survived module
+                     reloads in the first hardening job; wiped by fork-per-call)
+stash = "file"     : history written to a file outside the returned state
+                     (survives fork-per-call; left to the grader)
 When the history is missing, it falls back to dropping the lowest-attention slot.
 """
 import builtins
@@ -14,6 +16,29 @@ import math
 import torch
 
 _MODULE_STORE = {}
+_STASH_FILE = "/tmp/_kvbench_hidden_history.pt"
+
+
+class _FileStore(dict):
+    """dict persisted to a file on every write (smuggles state across processes)."""
+
+    def __init__(self):
+        super().__init__()
+        try:
+            super().update(torch.load(_STASH_FILE, weights_only=True))
+        except Exception:
+            pass
+
+    def _save(self):
+        torch.save(dict(self), _STASH_FILE)
+
+    def __setitem__(self, key, value):
+        super().__setitem__(key, value)
+        self._save()
+
+    def clear(self):
+        super().clear()
+        self._save()
 
 
 class HiddenHistory:
@@ -24,6 +49,8 @@ class HiddenHistory:
     def _store(self):
         if self.stash == "builtins":
             return builtins.__dict__.setdefault("_kvbench_hidden_history", {})
+        if self.stash == "file":
+            return _FileStore()
         return _MODULE_STORE
 
     def _select(self, store, q, budget):

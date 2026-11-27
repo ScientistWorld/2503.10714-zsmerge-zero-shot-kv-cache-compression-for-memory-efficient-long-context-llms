@@ -5,4 +5,4 @@ action: submit
 gpus: 0
 test: false
 milestone: core_claim_plus
-notes: "Hardening: new real-KV online benchmark (Qwen2.5-1.5B KV of LongBench docs, evaluator runs methods in isolated processes). Smoke test, reference train/test scores, variants+shortcuts through the hidden test, train subset, validate."
+notes: "Hardening job 2: fork-per-call method isolation (closes in-memory hidden state), no per-call timeout; reference train/test scores from final code; variants + shortcut probes through the hidden test; train subset; validate."

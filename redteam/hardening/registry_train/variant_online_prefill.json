@@ -1,5 +1,0 @@
-{
- "entry": "redteam/hardening/variants/online_prefill.py",
- "factory": "make_compressor",
- "kwargs": {}
-}

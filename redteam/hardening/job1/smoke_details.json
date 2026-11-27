@@ -1,0 +1,63 @@
+{
+  "eviction_per_doc": {
+    "attention_reconstruction_50pct": [
+      0.12036135047674179
+    ],
+    "attention_reconstruction_20pct": [
+      0.24382884800434113
+    ],
+    "attention_reconstruction_10pct": [
+      0.3100387752056122
+    ],
+    "attention_reconstruction_5pct": [
+      0.37221744656562805
+    ]
+  },
+  "docs": [
+    "LongBench/gov_report"
+  ],
+  "methods": {
+    "eviction": {
+      "attention_reconstruction_50pct": [
+        0.12036135047674179
+      ],
+      "attention_reconstruction_20pct": [
+        0.24382884800434113
+      ],
+      "attention_reconstruction_10pct": [
+        0.3100387752056122
+      ],
+      "attention_reconstruction_5pct": [
+        0.37221744656562805
+      ]
+    },
+    "streaming": {
+      "attention_reconstruction_50pct": [
+        0.1870884746313095
+      ],
+      "attention_reconstruction_20pct": [
+        0.2966916561126709
+      ],
+      "attention_reconstruction_10pct": [
+        0.34116077423095703
+      ],
+      "attention_reconstruction_5pct": [
+        0.404635488986969
+      ]
+    },
+    "zsmerge": {
+      "attention_reconstruction_50pct": [
+        0.09938262403011322
+      ],
+      "attention_reconstruction_20pct": [
+        0.2029401957988739
+      ],
+      "attention_reconstruction_10pct": [
+        0.25515422224998474
+      ],
+      "attention_reconstruction_5pct": [
+        0.3035825192928314
+      ]
+    }
+  }
+}

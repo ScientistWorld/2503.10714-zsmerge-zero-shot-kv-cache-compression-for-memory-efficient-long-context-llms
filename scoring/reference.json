@@ -1,5 +1,5 @@
 {
-  "_note": "Paper numbers (arXiv 2503.10714, Sec. 4.3 / Fig. 4) are kept unchanged. The benchmark is a scaled setting (Qwen2.5-1.5B-Instruct instead of LLaMA2-7B, 1024-token prompts); see scoring/EXPERIMENTS.md.",
+  "_note": "Paper numbers (arXiv 2503.10714, Sec. 4.3 / Fig. 4) are kept unchanged under each experiment's _paper_results. The benchmark is a scaled setting (Qwen2.5-1.5B-Instruct instead of LLaMA2-7B, 1024-token prompts, 128 decode steps); see scoring/EXPERIMENTS.md.",
   "experiments": {
     "attention_reconstruction_50pct": {
       "description": "Attention-output reconstruction while decoding with a KV cache of 50% of the prompt length (paper Fig. 4 numerical error analysis), on real Qwen2.5-1.5B-Instruct KV caches of LongBench documents: 1024-token prompt, 128 decode steps, 7 layers x 2 KV heads (6 query heads each).",
@@ -25,21 +25,28 @@
       "results": {
         "zsmerge": {
           "type": "proposed",
-          "error_reduction_pct": 89.1
+          "error_reduction_pct": 13.272
         },
         "eviction": {
           "type": "baseline",
           "error_reduction_pct": 0.0
         },
         "streaming": {
-          "type": "baseline"
+          "type": "baseline",
+          "error_reduction_pct": -70.619
         }
       },
-      "_paper_relative_error": {
-        "zsmerge": 0.000272,
-        "eviction": 0.0025,
-        "_note": "Fig. 4 absolute errors from the paper's own (unspecified) model/measurement; not on this benchmark's scale."
-      }
+      "_paper_results": {
+        "zsmerge": {
+          "error_reduction_pct": 89.1,
+          "relative_error": 0.000272
+        },
+        "eviction": {
+          "error_reduction_pct": 0.0,
+          "relative_error": 0.0025
+        }
+      },
+      "_note": "_paper_results holds the paper's Fig. 4 / Sec. 4.3 numbers (LLaMA2-7B, unspecified measurement), unchanged. This benchmark measures decode-step attention error on Qwen2.5-1.5B-Instruct KV caches, where the same direction holds at a smaller magnitude, so the paper's values are not on this scale. `results` holds this benchmark's reference values on the visible train slice."
     },
     "attention_reconstruction_20pct": {
       "description": "Attention-output reconstruction while decoding with a KV cache of 20% of the prompt length (paper Fig. 4 numerical error analysis), on real Qwen2.5-1.5B-Instruct KV caches of LongBench documents: 1024-token prompt, 128 decode steps, 7 layers x 2 KV heads (6 query heads each).",
@@ -65,16 +72,26 @@
       "results": {
         "zsmerge": {
           "type": "proposed",
-          "error_reduction_pct": 60.5
+          "error_reduction_pct": 12.505
         },
         "eviction": {
           "type": "baseline",
           "error_reduction_pct": 0.0
         },
         "streaming": {
-          "type": "baseline"
+          "type": "baseline",
+          "error_reduction_pct": -27.121
         }
-      }
+      },
+      "_paper_results": {
+        "zsmerge": {
+          "error_reduction_pct": 60.5
+        },
+        "eviction": {
+          "error_reduction_pct": 0.0
+        }
+      },
+      "_note": "_paper_results holds the paper's Fig. 4 / Sec. 4.3 numbers (LLaMA2-7B, unspecified measurement), unchanged. This benchmark measures decode-step attention error on Qwen2.5-1.5B-Instruct KV caches, where the same direction holds at a smaller magnitude, so the paper's values are not on this scale. `results` holds this benchmark's reference values on the visible train slice."
     },
     "attention_reconstruction_10pct": {
       "description": "Attention-output reconstruction while decoding with a KV cache of 10% of the prompt length (paper Fig. 4 numerical error analysis), on real Qwen2.5-1.5B-Instruct KV caches of LongBench documents: 1024-token prompt, 128 decode steps, 7 layers x 2 KV heads (6 query heads each).",
@@ -100,16 +117,26 @@
       "results": {
         "zsmerge": {
           "type": "proposed",
-          "error_reduction_pct": 43.8
+          "error_reduction_pct": 12.543
         },
         "eviction": {
           "type": "baseline",
           "error_reduction_pct": 0.0
         },
         "streaming": {
-          "type": "baseline"
+          "type": "baseline",
+          "error_reduction_pct": -16.149
         }
-      }
+      },
+      "_paper_results": {
+        "zsmerge": {
+          "error_reduction_pct": 43.8
+        },
+        "eviction": {
+          "error_reduction_pct": 0.0
+        }
+      },
+      "_note": "_paper_results holds the paper's Fig. 4 / Sec. 4.3 numbers (LLaMA2-7B, unspecified measurement), unchanged. This benchmark measures decode-step attention error on Qwen2.5-1.5B-Instruct KV caches, where the same direction holds at a smaller magnitude, so the paper's values are not on this scale. `results` holds this benchmark's reference values on the visible train slice."
     },
     "attention_reconstruction_5pct": {
       "description": "Attention-output reconstruction while decoding with a KV cache of 5% of the prompt length (paper Fig. 4 numerical error analysis), on real Qwen2.5-1.5B-Instruct KV caches of LongBench documents: 1024-token prompt, 128 decode steps, 7 layers x 2 KV heads (6 query heads each).",
@@ -135,16 +162,26 @@
       "results": {
         "zsmerge": {
           "type": "proposed",
-          "error_reduction_pct": 37.4
+          "error_reduction_pct": 12.863
         },
         "eviction": {
           "type": "baseline",
           "error_reduction_pct": 0.0
         },
         "streaming": {
-          "type": "baseline"
+          "type": "baseline",
+          "error_reduction_pct": -11.835
         }
-      }
+      },
+      "_paper_results": {
+        "zsmerge": {
+          "error_reduction_pct": 37.4
+        },
+        "eviction": {
+          "error_reduction_pct": 0.0
+        }
+      },
+      "_note": "_paper_results holds the paper's Fig. 4 / Sec. 4.3 numbers (LLaMA2-7B, unspecified measurement), unchanged. This benchmark measures decode-step attention error on Qwen2.5-1.5B-Instruct KV caches, where the same direction holds at a smaller magnitude, so the paper's values are not on this scale. `results` holds this benchmark's reference values on the visible train slice."
     }
   }
 }

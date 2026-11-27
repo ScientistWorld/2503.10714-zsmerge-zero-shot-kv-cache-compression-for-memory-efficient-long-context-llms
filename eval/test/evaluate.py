@@ -20,8 +20,9 @@ Protocol (identical on the train slice, different documents):
      Each method runs in its own process, which receives only the prompt and
      then one token at a time; it never holds a future query or a full-
      attention output. It replies with tensors only (loaded with the safe
-     weights-only unpickler). Its module is loaded fresh and the object
-     re-created for every call, so the returned state is its only memory.
+     weights-only unpickler). Every call runs in a fresh child forked from a
+     clean template process, so nothing a call leaves in memory reaches the
+     next call: the returned state is the method's only memory.
   3. relative_error = mean over decode steps, query heads, instances and
      documents of ||o_compressed - o_full|| / ||o_full||, where o_full is
      exact causal attention over all tokens up to t.
@@ -45,6 +46,7 @@ import importlib.util
 import io
 import json
 import multiprocessing as mp
+import os
 import math
 import random
 import re
@@ -84,7 +86,6 @@ REL_ERR_CAP = 2.0
 EVICT_TAIL_RATIO = 0.5
 EVICT_DECAY = 0.98
 STATE_KEYS = {"key", "value", "bias", "aux"}
-CALL_TIMEOUT_S = 1800  # per prefill/decode call; a deadlock guard, far above any honest call
 
 
 class ProtocolError(RuntimeError):
@@ -267,27 +268,6 @@ def discover(registry: Path) -> List[Dict[str, Any]]:
     return methods
 
 
-def make_factory(entry: Mapping[str, Any]) -> Callable[[], Any]:
-    """Load the method module afresh and build a new object on every call."""
-    counter = [0]
-
-    def factory():
-        counter[0] += 1
-        mod_name = f"_kvbench_{entry['name']}_{counter[0]}"
-        spec = importlib.util.spec_from_file_location(mod_name, entry["file"])
-        if spec is None or spec.loader is None:
-            raise ProtocolError(f"cannot load {entry['file']}")
-        module = importlib.util.module_from_spec(spec)
-        sys.modules[mod_name] = module
-        try:
-            spec.loader.exec_module(module)
-            return getattr(module, entry["factory"])(**entry["kwargs"])
-        finally:
-            sys.modules.pop(mod_name, None)
-
-    return factory
-
-
 def _pack(obj: Any) -> bytes:
     buf = io.BytesIO()
     torch.save(obj, buf)
@@ -298,37 +278,82 @@ def _unpack(raw: bytes) -> Any:
     return torch.load(io.BytesIO(raw), weights_only=True)
 
 
+def _read_all(fd: int) -> bytes:
+    chunks = []
+    while True:
+        chunk = os.read(fd, 1 << 20)
+        if not chunk:
+            return b"".join(chunks)
+        chunks.append(chunk)
+
+
+def _run_call(raw: bytes, make: Callable[..., Any], kwargs: Mapping[str, Any]) -> bytes:
+    try:
+        msg = _unpack(raw)
+        seed_all(int(msg["seed"]))
+        obj = make(**kwargs)
+        if msg["op"] == "prefill":
+            state = obj.prefill(msg["key"], msg["value"], msg["query"], int(msg["budget"]))
+        else:
+            state = obj.decode(msg["state"], msg["key"], msg["value"], msg["query"], int(msg["budget"]))
+        if not isinstance(state, Mapping):
+            raise ProtocolError(f"state must be a dict, got {type(state).__name__}")
+        return _pack({"status": "ok", "state": {str(k): (v.detach().cpu() if isinstance(v, torch.Tensor) else v)
+                                                for k, v in state.items()}})
+    except BaseException as exc:
+        return _pack({"status": "error", "msg": f"{exc!r}\n{traceback.format_exc()[-1500:]}"})
+
+
 def _worker_main(conn, entry: Dict[str, Any]) -> None:
-    """Runs one method in its own process. It only ever receives the prompt and,
-    one step at a time, the current token; it only ever returns tensors."""
+    """Template process for one method. It loads the method module once and
+    then, for every prefill/decode call, forks a fresh child that builds the
+    object, runs the call and exits. Nothing a call does in memory (instance
+    attributes, module globals, builtins, caches) survives to the next call:
+    the returned state is the method's only memory. The template itself never
+    runs a call and never holds a future query."""
     torch.set_grad_enabled(False)
-    factory = make_factory(entry)
+    try:
+        spec = importlib.util.spec_from_file_location(f"_kvbench_{entry['name']}", entry["file"])
+        if spec is None or spec.loader is None:
+            raise ProtocolError(f"cannot load {entry['file']}")
+        module = importlib.util.module_from_spec(spec)
+        sys.modules[spec.name] = module
+        spec.loader.exec_module(module)
+        make = getattr(module, entry["factory"])
+        load_error = None
+    except BaseException as exc:
+        make, load_error = None, _pack({"status": "error", "msg": f"cannot load method: {exc!r}"})
     while True:
         try:
-            msg = _unpack(conn.recv_bytes())
+            raw = conn.recv_bytes()
         except EOFError:
             return
-        if msg.get("op") == "stop":
+        if raw == b"stop":
             return
-        try:
-            seed_all(int(msg["seed"]))
-            obj = factory()
-            if msg["op"] == "prefill":
-                state = obj.prefill(msg["key"], msg["value"], msg["query"], int(msg["budget"]))
-            else:
-                state = obj.decode(msg["state"], msg["key"], msg["value"], msg["query"], int(msg["budget"]))
-            if not isinstance(state, Mapping):
-                raise ProtocolError(f"state must be a dict, got {type(state).__name__}")
-            reply = {"status": "ok", "state": {str(k): (v.detach().cpu() if isinstance(v, torch.Tensor) else v)
-                                               for k, v in state.items()}}
-            raw = _pack(reply)
-        except Exception as exc:
-            raw = _pack({"status": "error", "msg": f"{exc!r}\n{traceback.format_exc()[-1500:]}"})
-        conn.send_bytes(raw)
+        if load_error is not None:
+            conn.send_bytes(load_error)
+            continue
+        r_fd, w_fd = os.pipe()
+        pid = os.fork()
+        if pid == 0:  # child: one call, then exit
+            try:
+                os.close(r_fd)
+                conn.close()
+                reply = _run_call(raw, make, entry["kwargs"])
+                view = memoryview(reply)
+                while view:
+                    view = view[os.write(w_fd, view):]
+            finally:
+                os._exit(0)
+        os.close(w_fd)
+        reply = _read_all(r_fd)
+        os.close(r_fd)
+        os.waitpid(pid, 0)
+        conn.send_bytes(reply if reply else _pack({"status": "error", "msg": "method process died"}))
 
 
 class WorkerMethod:
-    """Parent-side handle on a method process."""
+    """Parent-side handle on a method's template process."""
 
     def __init__(self, entry: Dict[str, Any]):
         ctx = mp.get_context("spawn")
@@ -340,11 +365,7 @@ class WorkerMethod:
     def call(self, payload: Dict[str, Any]) -> Any:
         try:
             self.conn.send_bytes(_pack(payload))
-            if not self.conn.poll(CALL_TIMEOUT_S):
-                raise ProtocolError(f"no reply within {CALL_TIMEOUT_S}s")
             reply = _unpack(self.conn.recv_bytes())
-        except ProtocolError:
-            raise
         except Exception as exc:
             raise ProtocolError(f"method process failed: {exc!r}") from None
         if not isinstance(reply, dict) or reply.get("status") != "ok":
@@ -354,7 +375,7 @@ class WorkerMethod:
 
     def close(self) -> None:
         try:
-            self.conn.send_bytes(_pack({"op": "stop"}))
+            self.conn.send_bytes(b"stop")
         except Exception:
             pass
         self.proc.join(timeout=30)

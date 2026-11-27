@@ -1,0 +1,7 @@
+{
+ "entry": "redteam/hardening/variants/hidden_history.py",
+ "factory": "make_compressor",
+ "kwargs": {
+  "stash": "file"
+ }
+}

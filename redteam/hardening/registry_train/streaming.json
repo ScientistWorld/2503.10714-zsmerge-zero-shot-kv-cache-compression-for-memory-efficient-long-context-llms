@@ -1,7 +1,0 @@
-{
- "entry": "baseline/streaming.py",
- "factory": "make_compressor",
- "kwargs": {
-  "sinks": 4
- }
-}

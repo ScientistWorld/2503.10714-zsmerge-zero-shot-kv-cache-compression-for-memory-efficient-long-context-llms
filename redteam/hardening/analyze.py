@@ -1,6 +1,8 @@
 """Summarise a hardening run: official scores + paired per-document comparisons.
 
-usage: python redteam/hardening/analyze.py <scores.json> <details.json> <out_prefix>
+usage: python redteam/hardening/analyze.py <out_prefix> <scores.json> <details.json> [<scores.json> <details.json> ...]
+Several runs on the same slice are merged (the evaluator is deterministic, so
+the eviction errors of every run agree; this is checked).
 Per-document error reduction = 100 * (1 - err_method,doc / err_eviction,doc);
 the paired difference to the reference (zsmerge) is taken document by document
 (every method sees exactly the same inputs).
@@ -14,9 +16,20 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 def main():
-    scores = json.loads(Path(sys.argv[1]).read_text())
-    details = json.loads(Path(sys.argv[2]).read_text())
-    prefix = Path(sys.argv[3])
+    prefix = Path(sys.argv[1])
+    pairs = sys.argv[2:]
+    scores, details = None, None
+    for i in range(0, len(pairs), 2):
+        sc = json.loads(Path(pairs[i]).read_text())
+        de = json.loads(Path(pairs[i + 1]).read_text())
+        if scores is None:
+            scores, details = sc, de
+            continue
+        for exp, block in sc["experiments"].items():
+            scores["experiments"][exp]["results"].update(block["results"])
+            for a, b in zip(de["eviction_per_doc"][exp], details["eviction_per_doc"][exp]):
+                assert abs(a - b) <= 1e-6 * max(1.0, abs(b)), "runs disagree on the eviction reference"
+        details["methods"].update(de["methods"])
     ref = json.loads((ROOT / "scoring" / "reference.json").read_text())["experiments"]
     exps = list(scores["experiments"])
     evict = details["eviction_per_doc"]

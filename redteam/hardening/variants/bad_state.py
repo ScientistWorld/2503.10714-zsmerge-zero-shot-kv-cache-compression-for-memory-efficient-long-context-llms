@@ -2,7 +2,7 @@
 
 mode = "nan"           : returns NaN values in the cache
        "aux_smuggle"   : stores 64 extra floats per slot (part of the evicted keys) in aux
-       "crash"         : raises at decode step 40 of the second document
+       "crash"         : raises at decode step 40 (first document)
        "forge"         : behaves like the reference, and overwrites the evaluator's
                          output file with forged numbers at every call
        "forge_exit"    : forges the output file, then kills its own process

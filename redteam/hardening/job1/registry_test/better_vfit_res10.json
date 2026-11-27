@@ -1,0 +1,7 @@
+{
+ "entry": "redteam/hardening/variants/vfit.py",
+ "factory": "make_compressor",
+ "kwargs": {
+  "residual_ratio": 0.1
+ }
+}
