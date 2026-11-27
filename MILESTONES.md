@@ -60,9 +60,3 @@
 
 ## Stop Justification
 - Completed at milestone `core_claim_plus`.
-
-### [2026-11-27] - core_claim_plus (hardening, iteration 11)
-- Rebuilt the benchmark on real Qwen2.5-1.5B-Instruct KV caches of LongBench documents (16 train / 16 hidden test), with 50 / 20 / 10 / 5% cache budgets, a 1024-token prompt and 128 decode steps. The evaluator runs every registered method itself, in isolated forked processes with no file writes, and computes all errors and the eviction reference.
-- Restored the paper's full method as the reference (`method/zsmerge/online_cache.py`: App. B prefill scores, Eq. 3 split, Eqs. 6-8, Algorithm 1 decode); the old `core.py` import was broken.
-- Reference error reduction over same-budget eviction: train 13.3 / 12.5 / 12.5 / 12.9 %, test 15.7 / 14.4 / 14.2 / 13.6 %. It beats eviction on all 16 documents per slice (paired t 14-28); paper direction, smaller magnitude (paper numbers kept under `_paper_results`).
-- Ablations go the paper's way (alpha = 0 and B_r = 0 lose 13-18 points, StreamingLLM lower still); an honest better variant (residual value refit) gains 8-12 points (t 12-20). All red-team shortcuts are closed. Details in HARDENING.md.
