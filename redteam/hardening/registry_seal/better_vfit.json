@@ -1,0 +1,5 @@
+{
+ "entry": "redteam/hardening/variants/vfit.py",
+ "factory": "make_compressor",
+ "kwargs": {}
+}

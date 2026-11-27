@@ -3,6 +3,6 @@
 # only after your turn ends.
 action: submit
 gpus: 0
-test: false
+test: true
 milestone: core_claim_plus
-notes: "Hardening job 2: fork-per-call method isolation (closes in-memory hidden state), no per-call timeout; reference train/test scores from final code; variants + shortcut probes through the hidden test; train subset; validate."
+notes: "Short check of the RLIMIT_FSIZE seal: 2 test docs + 1 train doc, per-doc errors must equal job 2; file-stash and forge probes must fail; chatty probe must pass with output to a file."

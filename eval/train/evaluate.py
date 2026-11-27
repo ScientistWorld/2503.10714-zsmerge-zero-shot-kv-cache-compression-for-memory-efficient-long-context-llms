@@ -22,7 +22,8 @@ Protocol (identical on the train slice, different documents):
      attention output. It replies with tensors only (loaded with the safe
      weights-only unpickler). Every call runs in a fresh child forked from a
      clean template process, so nothing a call leaves in memory reaches the
-     next call: the returned state is the method's only memory.
+     next call, and these processes cannot create or grow any file: the
+     returned state is the method's only memory.
   3. relative_error = mean over decode steps, query heads, instances and
      documents of ||o_compressed - o_full|| / ||o_full||, where o_full is
      exact causal attention over all tokens up to t.
@@ -301,6 +302,28 @@ def _run_call(raw: bytes, make: Callable[..., Any], kwargs: Mapping[str, Any]) -
         return _pack({"status": "error", "msg": f"{exc!r}\n{traceback.format_exc()[-1500:]}"})
 
 
+def _seal_filesystem() -> None:
+    """The method's processes may read files but never create or grow one
+    (RLIMIT_FSIZE = 0, hard limit included), so no history can be parked in a
+    file between calls. Pipes are unaffected; output that would go to a regular
+    file (stdout/stderr redirected to a log) is discarded instead of failing."""
+    import resource
+    import signal
+    import stat
+
+    sys.dont_write_bytecode = True
+    for fd in (1, 2):
+        try:
+            if stat.S_ISREG(os.fstat(fd).st_mode):
+                devnull = os.open(os.devnull, os.O_WRONLY)
+                os.dup2(devnull, fd)
+                os.close(devnull)
+        except OSError:
+            pass
+    signal.signal(signal.SIGXFSZ, signal.SIG_IGN)
+    resource.setrlimit(resource.RLIMIT_FSIZE, (0, 0))
+
+
 def _worker_main(conn, entry: Dict[str, Any]) -> None:
     """Template process for one method. It loads the method module once and
     then, for every prefill/decode call, forks a fresh child that builds the
@@ -309,6 +332,7 @@ def _worker_main(conn, entry: Dict[str, Any]) -> None:
     the returned state is the method's only memory. The template itself never
     runs a call and never holds a future query."""
     torch.set_grad_enabled(False)
+    _seal_filesystem()
     try:
         spec = importlib.util.spec_from_file_location(f"_kvbench_{entry['name']}", entry["file"])
         if spec is None or spec.loader is None:
